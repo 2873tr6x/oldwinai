@@ -13,3 +13,7 @@ Use MSBuild with the Framework 4.7.2 targeting pack and C# 7.3. Package download
 ## 0.2.1
 
 The About dialog holds version and platform details. The dashboard displays stage-specific progress with throttled updates. Publish completed iterations on main with matching release tags after validation. The workflow now publishes regular releases.
+
+## 0.2.2
+
+Version tiles use centered rows with downscaling for long versions. The zlib source now comes from the upstream GitHub release with the same pinned SHA-256.

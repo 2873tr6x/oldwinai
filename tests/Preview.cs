@@ -103,7 +103,7 @@ internal static class Preview
                 if (language != 1) continue;
             window.Width = 630;
             Capture(window, "compact");
-            window.Width = 752;
+            window.Width = 664;
             gif.Frames.Add(frame);
             foreach (int n in new[] { 10, 25, 41, 56, 69, 70, 90 })
             {

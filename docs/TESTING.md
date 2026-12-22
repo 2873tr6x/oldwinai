@@ -37,3 +37,7 @@ These versions are observations. Neither live package was fully downloaded, inst
 ## 0.2.1
 
 40 offline checks passed, including binary MB/KB formatting and start and completion counts for SHA-256 verification, extraction and installation using a synthetic package. WPF previews were regenerated. [Sample progress](../assets/progress.png) shows simultaneous extraction and installation with simulated values. Full live client installation remains unverified. Narrow-window renders cover [English](../assets/compact.png) and [Simplified Chinese](../assets/comparison.png), including locally newer and equal versions.
+
+## 0.2.2
+
+WPF transfer and installation previews were checked at the new 664-unit default width. Both jobs fit. The zlib 1.3 upstream GitHub archive matched the existing digest.

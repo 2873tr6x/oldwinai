@@ -23,7 +23,7 @@ namespace OldWinAI
         public Dashboard(Settings options) : base(options)
         {
             Title = "oldwinai";
-            Width = 752; Height = Math.Min(580, SystemParameters.WorkArea.Height); MinWidth = 630; MinHeight = 350;
+            Width = 664; Height = Math.Min(588, SystemParameters.WorkArea.Height); MinWidth = 630; MinHeight = 350;
             Build();
             Loaded += (sender, args) => Refresh();
             Closing += (_, e) =>
@@ -176,7 +176,7 @@ namespace OldWinAI
                 panel.Children.Add(Line(name, Row(check, launch, more)));
                 versions.Margin = new Thickness(0, 14, 0, 0);
                 versions.ColumnDefinitions.Add(new ColumnDefinition());
-                versions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+                versions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
                 versions.ColumnDefinitions.Add(new ColumnDefinition());
                 progress.Margin = new Thickness(0, 12, 0, 0);
                 panel.Children.Add(versions);
@@ -227,9 +227,8 @@ namespace OldWinAI
                     Margin = new Thickness(0, 0, 8, 0)
                 };
                 var label = LabelOf(latest ? T("Latest|最新|最新") : T("Local|本机|本機"), 13, accent ? Teal : Muted);
-                var number = LabelOf("", 16);
-                number.Margin = new Thickness(8, 0, 0, 0);
-                number.HorizontalAlignment = HorizontalAlignment.Right;
+                var number = LabelOf("", 17);
+                number.Margin = new Thickness(10, 0, 0, 0);
                 number.FontFamily = new FontFamily("Consolas");
                 if (value == null)
                     number.Text = latest ? "—" : (remote == null ? "—" : T("Not installed|未安装|未安裝"));
@@ -249,11 +248,14 @@ namespace OldWinAI
                         number.Inlines.Add(run);
                     }
                 }
-                var content = new DockPanel();
-                content.Children.Add(Row(icon, label));
-                content.Children.Add(number);
+                var content = new Viewbox
+                {
+                    Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Child = Row(icon, label, number)
+                };
                 return new Border { Background = accent ? Paint("#E1F7EF") : Paper,
-                    Padding = new Thickness(12, 9, 12, 9), CornerRadius = new CornerRadius(8), Child = content };
+                    Padding = new Thickness(9, 8, 9, 8), CornerRadius = new CornerRadius(8), Child = content };
             }
 
             void CompareVersions()

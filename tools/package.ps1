@@ -13,14 +13,23 @@ $files = [ordered]@{
     'https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz' = 'A3C2B80201B89E68616F4AD30BC66AEE4927C3CE50E33929CA819D5C43538898'
     'https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.bz2' = '6F0E6E01F7B30025FA05C85FDAD1E5D0EC7FD35D9F61B22F34998DE11969FF67'
     'https://www.sqlite.org/2023/sqlite-autoconf-3430100.tar.gz' = '39116C94E76630F22D54CD82C3CEA308565F1715F716D1B2527F1C9C969BA4D9'
-    'https://zlib.net/fossils/zlib-1.3.tar.gz' = 'FF0BA4C292013DBC27530B3A81E1F9A813CD39DE01CA5E0F8BF355702EFA593E'
+    'https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz' = 'FF0BA4C292013DBC27530B3A81E1F9A813CD39DE01CA5E0F8BF355702EFA593E'
     'https://github.com/c-ares/c-ares/releases/download/cares-1_19_1/c-ares-1.19.1.tar.gz' = '321700399B72ED0E037D0074C629E7741F6B2EC2DDA92956ABE3E9671D3E268E'
     'https://libssh2.org/download/libssh2-1.11.0.tar.bz2' = 'E56D81F01F090D3C6EAF5F56C645610FD1A90D92819541D0079AE363D1EED11E'
 }
 foreach ($url in $files.Keys) {
     $path = Join-Path $cache ([IO.Path]::GetFileName($url))
     if (!(Test-Path -LiteralPath $path)) {
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path -TimeoutSec 120
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+                Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path -TimeoutSec 120 -ErrorAction Stop
+                if ((Get-FileHash $path).Hash -eq $files[$url]) { break }
+                throw "SHA-256 mismatch for $url"
+            } catch {
+                if ($attempt -eq 3) { throw }
+                Start-Sleep -Seconds (2 * $attempt)
+            }
+        }
     }
     if ((Get-FileHash $path).Hash -ne $files[$url]) { throw "SHA-256 mismatch for $url" }
     if ($path.EndsWith('.zip')) {

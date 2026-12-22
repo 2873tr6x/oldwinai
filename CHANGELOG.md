@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Keep version numbers beside their labels and fit long versions in smaller windows.
+- Use a narrower dashboard. Keep the original zlib source digest and retry failed dependency downloads.
+
 ## 0.2.1
 
 - Display MB and KB using 1024-based units for sizes and rates.
