@@ -1,0 +1,48 @@
+<p align="center"><img src="assets/logo.svg" width="88" alt="oldwinai"></p>
+<h1 align="center">oldwinai</h1>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+[![Windows CI](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml)
+[![Preview](https://img.shields.io/github/v/release/2873tr6x/oldwinai?include_prereleases&color=007561)](https://github.com/2873tr6x/oldwinai/releases)
+![Target](https://img.shields.io/badge/Windows_10-LTSC_2019_x64-10203b)
+![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
+[![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
+
+**為舊版 Windows 設計的 AI 用戶端管理器。** 自選用戶端、比較本機與最新版本，分別安裝、更新及啟動。
+
+[下載預覽版](https://github.com/2873tr6x/oldwinai/releases) · [使用與復原](docs/GUIDE.md) · [新增用戶端](docs/CLIENTS.md) · [回報問題](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+
+![oldwinai](assets/dashboard-3.png)
+
+> [!IMPORTANT]
+> 目標系統為 Windows 10 LTSC 2019（1809）x64。直接解壓縮 MSIX／APPX 主套件，略過安裝程式的版本檢查。程式不會註冊套件、安裝相依元件、補足系統 API 或設定服務。即使安裝成功，用戶端仍可能無法執行。
+
+## 快速開始
+
+1. 下載預覽版的 `oldwinai.exe` 和 `SHA256SUMS.txt`，用 `Get-FileHash .\oldwinai.exe` 核對雜湊值。程式未簽署，需 .NET Framework 4.7.2 或更新版本。請放在用戶端資料夾之外。
+2. 首次開啟時勾選需要的用戶端並繼續。可在設定中更改資料夾、語言、啟動時檢查與清理選項。預設使用系統代理，也能自訂 HTTP 代理或直接連線。
+3. 選擇完成後是否啟動，按安裝或更新並確認。檢查版本不會觸發安裝。更新會結束對應資料夾內的用戶端程序，請先儲存工作。
+
+| 用戶端 | 微軟商店 | 套件識別碼 | 預設資料夾 |
+| --- | --- | --- | --- |
+| ChatGPT (Codex) | [9PLM9XGG6VKS](https://apps.microsoft.com/detail/9plm9xgg6vks) | `OpenAI.Codex` | `C:\ai_client\Codex` |
+| Claude | [9P6K58THS811](https://apps.microsoft.com/detail/9p6k58ths811) | `AnthropicPBC.Claude` | `C:\ai_client\Claude` |
+
+已有解壓縮版本請先備份，再將路徑指向含有 `AppxManifest.xml` 的根資料夾。ChatGPT (Codex) 只接受 `OpenAI.Codex`。取消勾選只會隱藏卡片。
+
+![WPF](assets/parallel.gif)
+
+動圖使用模擬進度。每個用戶端可獨立下載及取消。驗證完成才關閉對應程序，套用時無法取消。更新會覆蓋同名檔案，失敗時嘗試復原。清理只處理舊套件區塊對應表能驗證且新版不再提供的檔案。
+
+## 本機建置
+
+Windows · .NET 8 SDK · .NET Framework 4.7.2 Targeting Pack
+
+```powershell
+./build.ps1
+./artifacts/oldwinai.exe
+```
+
+[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+
+[MIT](LICENSE) · [第三方聲明](THIRD_PARTY.md) · [測試紀錄](docs/TESTING.md)

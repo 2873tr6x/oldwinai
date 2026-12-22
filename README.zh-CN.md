@@ -1,0 +1,48 @@
+<p align="center"><img src="assets/logo.svg" width="88" alt="oldwinai"></p>
+<h1 align="center">oldwinai</h1>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+[![Windows CI](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml)
+[![Preview](https://img.shields.io/github/v/release/2873tr6x/oldwinai?include_prereleases&color=007561)](https://github.com/2873tr6x/oldwinai/releases)
+![Target](https://img.shields.io/badge/Windows_10-LTSC_2019_x64-10203b)
+![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
+[![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
+
+**面向旧版 Windows 的 AI 客户端管理器。** 自选客户端，查看本地和最新版本，独立安装、更新和启动。
+
+[下载预览版](https://github.com/2873tr6x/oldwinai/releases) · [使用与恢复](docs/GUIDE.md) · [新增客户端](docs/CLIENTS.md) · [反馈问题](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+
+![oldwinai](assets/dashboard-2.png)
+
+> [!IMPORTANT]
+> 目标系统为 Windows 10 LTSC 2019（1809）x64。通过解压 MSIX／APPX 主包跳过安装器的版本检查。不会注册包、安装依赖、补齐系统 API 或配置服务。即使安装成功，客户端仍可能无法运行。
+
+## 快速开始
+
+1. 下载预览版的 `oldwinai.exe` 和 `SHA256SUMS.txt`，用 `Get-FileHash .\oldwinai.exe` 对照校验值。程序未签名，需 .NET Framework 4.7.2 或更高版本。请放在客户端目录之外。
+2. 首次打开时勾选所需客户端并继续。可在设置中更改目录、语言、启动时检查和清理选项。默认使用系统代理，也可自定义 HTTP 代理或直连。
+3. 选择完成后是否启动，点击安装或更新并确认。检查版本不会触发安装。更新会结束对应目录内的客户端进程，请先保存工作。
+
+| 客户端 | 微软商店 | 包身份 | 默认目录 |
+| --- | --- | --- | --- |
+| ChatGPT (Codex) | [9PLM9XGG6VKS](https://apps.microsoft.com/detail/9plm9xgg6vks) | `OpenAI.Codex` | `C:\ai_client\Codex` |
+| Claude | [9P6K58THS811](https://apps.microsoft.com/detail/9p6k58ths811) | `AnthropicPBC.Claude` | `C:\ai_client\Claude` |
+
+已有解压版请先备份，再把目录指向含有 `AppxManifest.xml` 的根目录。ChatGPT (Codex) 只匹配 `OpenAI.Codex`。取消勾选只会隐藏卡片。
+
+![WPF](assets/parallel.gif)
+
+动图使用模拟进度。每个客户端可独立下载和取消。校验完成才关闭对应进程，提交时不可取消。更新覆盖同名文件，失败时尝试回滚。清理仅处理旧包块映射能验证且新版不再提供的文件。
+
+## 本地构建
+
+Windows · .NET 8 SDK · .NET Framework 4.7.2 Targeting Pack
+
+```powershell
+./build.ps1
+./artifacts/oldwinai.exe
+```
+
+[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+
+[MIT](LICENSE) · [第三方声明](THIRD_PARTY.md) · [测试记录](docs/TESTING.md)
