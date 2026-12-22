@@ -23,7 +23,7 @@ namespace OldWinAI
         public Dashboard(Settings options) : base(options)
         {
             Title = "oldwinai";
-            Width = 752; Height = Math.Min(552, SystemParameters.WorkArea.Height); MinWidth = 630; MinHeight = 350;
+            Width = 752; Height = Math.Min(580, SystemParameters.WorkArea.Height); MinWidth = 630; MinHeight = 350;
             Build();
             Loaded += (sender, args) => Refresh();
             Closing += (_, e) =>
@@ -367,7 +367,7 @@ namespace OldWinAI
                     T("ETA |剩余 |剩餘 ") + eta;
             }
 
-            static string Size(double bytes) => bytes >= 1048576 ? $"{bytes / 1048576:F1} MiB" : $"{bytes / 1024:F1} KiB";
+            internal static string Size(double bytes) => bytes >= 1048576 ? $"{bytes / 1048576:F1} MB" : $"{bytes / 1024:F1} KB";
             static string Duration(double seconds) => $"{(long)seconds / 60:00}:{(long)seconds % 60:00}";
 
             internal void ShowProgress(int n)

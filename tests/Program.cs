@@ -113,6 +113,8 @@ internal static class Checks
             try { new Settings { Connections = n }.Validate(); } catch (InvalidDataException) { invalid = true; }
             Check(invalid, "reject invalid connection count " + n);
         }
+        Check(Dashboard.Card.Size(1048576) == 1d.ToString("F1") + " MB" &&
+            Dashboard.Card.Size(1024) == 1d.ToString("F1") + " KB", "binary sizes with MB and KB labels");
         await InstallChecks.Run(Check);
         Console.WriteLine($"{count} checks passed.");
 

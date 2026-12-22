@@ -36,4 +36,4 @@ These versions are observations. Neither live package was fully downloaded, inst
 
 ## 0.2.1
 
-39 offline checks passed, including start and completion counts for SHA-256 verification, extraction and installation using a synthetic package. WPF previews were regenerated. [Sample progress](../assets/progress.png) shows simultaneous extraction and installation with simulated values. Full live client installation remains unverified. Narrow-window renders cover [English](../assets/compact.png) and [Simplified Chinese](../assets/comparison.png), including locally newer and equal versions.
+40 offline checks passed, including binary MB/KB formatting and start and completion counts for SHA-256 verification, extraction and installation using a synthetic package. WPF previews were regenerated. [Sample progress](../assets/progress.png) shows simultaneous extraction and installation with simulated values. Full live client installation remains unverified. Narrow-window renders cover [English](../assets/compact.png) and [Simplified Chinese](../assets/comparison.png), including locally newer and equal versions.

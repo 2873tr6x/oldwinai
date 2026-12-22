@@ -2,6 +2,7 @@
 
 ## 0.2.1
 
+- Display MB and KB using 1024-based units for sizes and rates.
 - Compare local and catalog versions side by side with changed fields highlighted.
 - Show bytes during verification and extraction, file counts during extraction and installation, plus filenames and elapsed time.
 - Move the manager version and platform from the dashboard footer into About.
