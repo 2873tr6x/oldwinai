@@ -1,15 +1,13 @@
-global using System;
-global using System.Collections.Generic;
-global using System.IO;
-global using System.Linq;
-global using System.Net.Http;
-global using System.Threading;
-global using System.Threading.Tasks;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Net;
 using System.Globalization;
 using System.Xml.Serialization;
-
-namespace System.Runtime.CompilerServices { internal static class IsExternalInit {} }
 
 namespace OldWinAI
 {
@@ -19,9 +17,11 @@ namespace OldWinAI
         public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "oldwinai");
         static readonly string Config = Path.Combine(Home, "settings.xml");
         public int Language, Proxy;
+        public int Connections = 4;
+
         public bool AutoCheck = true, Clean = true;
         public string Address = "";
-        public List<Choice> Choices = [];
+        public List<Choice> Choices = new List<Choice>();
 
         public bool Enabled(string key) => Choices.Any(x => x.Key == key && x.Enabled);
         public bool FirstRun => !Catalog.All.Any(c => Enabled(c.Key));
@@ -29,13 +29,13 @@ namespace OldWinAI
         [XmlIgnore]
         public ClientSpec[] Clients => Bind(Catalog.All);
         internal ClientSpec[] Bind(IEnumerable<ClientSpec> catalog) => catalog.Select(c =>
-            c with { Directory = Choices.SingleOrDefault(x => x.Key == c.Key)?.Directory ?? c.Directory }).ToArray();
+            c.At(Choices.SingleOrDefault(x => x.Key == c.Key)?.Directory ?? c.Directory)).ToArray();
 
         public int Locale => Language != 0 ? Language : Detect(CultureInfo.CurrentUICulture.Name);
         public static int Detect(string name) => !name.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? 1 :
             System.Text.RegularExpressions.Regex.IsMatch(name, "-(TW|HK|MO|Hant|CHT)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? 3 : 2;
 
-        public HttpClient Network()
+        internal DownloadClient Network()
         {
             var handler = new HttpClientHandler { UseProxy = Proxy != 2, AllowAutoRedirect = false };
             if (Proxy == 1)
@@ -45,31 +45,36 @@ namespace OldWinAI
                     throw new ArgumentException("HTTP proxy · http://127.0.0.1:8080");
                 handler.Proxy = new WebProxy(uri);
             }
-            return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(90) };
+            return new DownloadClient(handler, this) { Timeout = TimeSpan.FromSeconds(90) };
         }
 
         public void Validate()
         {
-            if (Language is < 0 or > 3 || Proxy is < 0 or > 2) throw new InvalidDataException();
-            using var network = Network();
-            var roots = new List<string>();
-            foreach (var spec in Clients)
+            if (Connections < 1 || Connections > 16) throw new InvalidDataException("aria2 · 1–16");
+            if (Language < 0 || Language > 3 || Proxy < 0 || Proxy > 2) throw new InvalidDataException();
+            using (var network = Network())
             {
-                var root = Paths.Root(spec.Directory);
-                if (roots.Any(r => Paths.Overlap(r, root))) throw new IOException(root);
-                roots.Add(root);
-                var choice = Choices.SingleOrDefault(x => x.Key == spec.Key);
-                if (choice != null) choice.Directory = root;
+                var roots = new List<string>();
+                foreach (var spec in Clients)
+                {
+                    var root = Paths.Root(spec.Directory);
+                    if (roots.Any(r => Paths.Overlap(r, root))) throw new IOException(root);
+                    roots.Add(root);
+                    var choice = Choices.SingleOrDefault(x => x.Key == spec.Key);
+                    if (choice != null) choice.Directory = root;
+                }
             }
         }
 
         public static Settings Load()
         {
             if (!File.Exists(Config)) return new Settings();
-            using var input = File.OpenRead(Config);
-            var result = (Settings)new XmlSerializer(typeof(Settings)).Deserialize(input);
-            result.Validate();
-            return result;
+            using (var input = File.OpenRead(Config))
+            {
+                var result = (Settings)new XmlSerializer(typeof(Settings)).Deserialize(input);
+                result.Validate();
+                return result;
+            }
         }
 
         public void Save()

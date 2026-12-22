@@ -6,3 +6,6 @@ oldwinai is independent of Microsoft, OpenAI and Anthropic. No client packages a
 
 The Microsoft update protocol implementation was adapted from the author's earlier AI Client Updater project. Protocol research references include [StoreLib](https://github.com/StoreDev/StoreLib), [Get-MSStoreDownloadLinks](https://github.com/1NobleCyber/Get-MSStoreDownloadLinks) and [ms-store-download](https://github.com/Dj0ulo/ms-store-download). None is required at runtime.
 
+## aria2
+
+The ZIP includes the unmodified [aria2 1.37.0 Windows x64 build 1](https://github.com/aria2/aria2/releases/tag/release-1.37.0) as an independent command-line program. See tools/aria2/COPYING (GPL v2) and accompanying notices. The MIT grant for oldwinai does not cover this executable or its dependencies. Corresponding upstream source archives in tools/aria2/source include Windows build instructions in the aria2 archive and the libraries listed by README.mingw. See tools/package.ps1 for URLs and digests.

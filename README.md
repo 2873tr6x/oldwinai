@@ -19,7 +19,7 @@
 
 ## Start here
 
-1. Download **[oldwinai.exe from the newest preview](https://github.com/2873tr6x/oldwinai/releases)** and its `SHA256SUMS.txt`. Compare the hash with `Get-FileHash .\oldwinai.exe -Algorithm SHA256`. The EXE is unsigned. Keep it outside your client folders.
+1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip). Compare the SHA-256 from Get-FileHash with the release notes. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
 2. Run as a regular user with .NET Framework 4.7.2 or later. Select one or both apps. **Continue** saves the selection. **Settings** lets you pick another writable folder or adopt an existing extracted package.
 3. Choose **Launch after install** or **Install only**, then click **Install** or **Update**. Review the path and version before confirming. Save open work first. An update closes running processes in that client's folder.
 
@@ -39,6 +39,8 @@ System language and proxy are the defaults. Choose English, Simplified Chinese o
 </details>
 
 ## Two updates, independent controls
+
+All package downloads use bundled aria2. Settings allows 1–16 connections per app (default 4). Watch transferred bytes, total size, percentage, speed, active connections, elapsed time and ETA.
 
 ![Illustration of two concurrent jobs](assets/parallel.gif)
 
@@ -62,14 +64,15 @@ Only the selected app's package is staged. Updates replace matching paths. Optio
 
 ## Build and contribute
 
-On Windows with the .NET 8 SDK and .NET Framework 4.7.2 targeting pack, run the following from the repository root.
+On Windows with the Visual Studio Build Tools (MSBuild, .NET desktop build tools) and .NET Framework 4.7.2 targeting pack, run the following from the repository root.
 
 ```powershell
 ./build.ps1
-./artifacts/oldwinai.exe
+Expand-Archive ./artifacts/release/oldwinai-win-x64.zip ./artifacts/app -Force
+./artifacts/app/oldwinai.exe
 ```
 
-The SDK builds a WPF app targeting **net472**. Releases carry the EXE and SHA-256 file. Git tracks source, icons and documentation. Each client lives in its [own module](src/Clients) and can reuse a delivery provider.
+The SDK builds a WPF app targeting **net472**. Releases carry the app, aria2, notices and corresponding sources in one ZIP. Git tracks source, icons and documentation. Each client lives in its [own module](src/Clients) and can reuse a delivery provider.
 
 [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Releasing](docs/RELEASING.md)
 

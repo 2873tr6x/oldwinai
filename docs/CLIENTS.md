@@ -15,7 +15,7 @@ namespace OldWinAI.Clients.Example;
 internal static class Module
 {
     internal static ClientSpec Describe() =>
-        new("example", "Example", @"C:\ai_client\Example", "example.svg",
+        new ClientSpec("example", "Example", @"C:\ai_client\Example", "example.svg",
             new StoreSource("PRODUCT_ID", "PACKAGE_IDENTITY", "CN=PUBLISHER"));
 }
 ```
@@ -24,7 +24,7 @@ The values above are placeholders. The Store provider supports only standalone x
 
 ## Add a delivery source
 
-Implement `IClientSource` under `src/Sources/<Provider>/`. Keep source-specific metadata in typed records deriving from `Installed` and `ReleaseInfo`. The UI compares them by value after confirmation. Keep expiring URLs out of version checks.
+Implement `IClientSource` under `src/Sources/<Provider>/`. Keep source-specific metadata in classes implementing value equality and deriving from `Installed` and `ReleaseInfo`. The UI compares them by value after confirmation. Keep expiring URLs out of version checks.
 
 | Member | Contract |
 | --- | --- |
@@ -34,7 +34,7 @@ Implement `IClientSource` under `src/Sources/<Provider>/`. Keep source-specific 
 | Install | Revalidate the approved release, verify the payload before closing processes, restrict writes, and roll back on failure. |
 | Launch | Run only the verified local entry point in its own working directory. |
 
-Current progress values are 0 for resolution, 1–69 for transfer, 70 for extraction, 80 for the commit boundary, 90 for replacement and 100 for completion. Before committing, check cancellation again. Do not run arbitrary user-supplied installers or load DLLs from settings.
+Current progress values are 0 for resolution, separate Transfer callbacks for aria2 statistics, 70 for extraction, 80 for the commit boundary, 90 for replacement and 100 for completion. Before committing, check cancellation again. Do not run arbitrary user-supplied installers or load DLLs from settings.
 
 ## Acceptance
 

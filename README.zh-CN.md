@@ -19,7 +19,7 @@
 
 ## 快速开始
 
-1. 下载预览版的 `oldwinai.exe` 和 `SHA256SUMS.txt`，用 `Get-FileHash .\oldwinai.exe` 对照校验值。程序未签名，需 .NET Framework 4.7.2 或更高版本。请放在客户端目录之外。
+1. 下载 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip)，核对发布页 SHA-256，完整解压后运行根目录的 **oldwinai.exe**，保留 tools 子目录。内置 aria2，无需单独安装。每个客户端下载线程数可在设置中选择 1–16，默认 4。界面显示进度、大小、速度、实际连接数、已用和剩余时间。程序未签名。
 2. 首次打开时勾选所需客户端并继续。可在设置中更改目录、语言、启动时检查和清理选项。默认使用系统代理，也可自定义 HTTP 代理或直连。
 3. 选择完成后是否启动，点击安装或更新并确认。检查版本不会触发安装。更新会结束对应目录内的客户端进程，请先保存工作。
 
@@ -36,11 +36,12 @@
 
 ## 本地构建
 
-Windows · .NET 8 SDK · .NET Framework 4.7.2 Targeting Pack
+Windows · Visual Studio Build Tools (MSBuild, .NET desktop build tools) · .NET Framework 4.7.2 Targeting Pack
 
 ```powershell
 ./build.ps1
-./artifacts/oldwinai.exe
+Expand-Archive ./artifacts/release/oldwinai-win-x64.zip ./artifacts/app -Force
+./artifacts/app/oldwinai.exe
 ```
 
 [Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)

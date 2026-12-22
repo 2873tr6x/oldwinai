@@ -26,7 +26,7 @@ The HTTPS display catalog uses market US and language en-US. Select the highest 
 
 FE3 runs GetCookie, up to eight SyncUpdates rounds, then GetExtendedUpdateInfo2. The fixed device profile and baseline IDs may need maintenance. Expand escaped XML fragments and correlate the full package name, numeric update ID, revision and file digest. No account cookie is required.
 
-Only delivery.mp.microsoft.com and its subdomains are accepted. Redirects are disabled. Some Microsoft CDN links use HTTP. Stream the payload into an exclusive file and check its SHA-256 against the HTTPS catalog before extraction. This is separate from Authenticode verification, which is not implemented.
+Only delivery.mp.microsoft.com and its subdomains are accepted. Metadata redirects are disabled. aria2 handles CDN redirects. Some Microsoft CDN links use HTTP. Pass the approved URL via stdin to the fingerprint-checked tools/aria2/aria2c.exe process. Read numeric summaries from redirected output. After successful exit, open the payload exclusively and check its SHA-256 against the HTTPS catalog before extraction. This is separate from Authenticode verification, which is not implemented.
 
 ## Transaction
 

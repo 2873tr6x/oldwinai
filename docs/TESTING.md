@@ -8,7 +8,7 @@ Run from the repository root on Windows.
 ./tests/bin/Release/net472/Checks.exe --preview
 ```
 
-The build runs offline fixtures and writes the EXE and checksum. The optional live probe queries each registered Store product and reads only four CDN bytes. Preview regenerates documentation images using WPF controls, simulated card states and a GIF encoder.
+The build runs offline fixtures and packages the ZIP with pinned upstream downloads and writes a checksum. The optional live probe queries each registered Store product and reads only four CDN bytes. Preview regenerates documentation images using WPF controls, simulated card states and a GIF encoder.
 
 ## 2026-12-22 preview checks
 
@@ -29,3 +29,7 @@ These versions are observations. Neither live package was fully downloaded, inst
 - Exercise actual traffic through each proxy mode. Confirm a failed check never offers a fabricated version.
 - Use disposable client folders. Verify full download, identity, executable, process termination, relaunch and install-only mode. Time staging, commit and cleanup separately for large files.
 - Test low disk space, denied writes, locked files, junctions, rollback failure and recovery after interruption. Preserve evidence without signed URLs or personal paths.
+
+## 0.2.0 preview
+
+36 offline checks passed, including default, boundary, invalid and persisted connection settings. Synthetic installs inject a file writer. A separate 32 MiB loopback fixture exercised the actual aria2c.exe with four simultaneous connections, byte counts and throughput. To reproduce, put the release tools folder beside Checks.exe, serve a throttled 33554432-byte /fixture with HTTP Range support on 127.0.0.1:18982 and run Checks.exe --aria-test. Local packaging was inspected for one root EXE. Full live installations and real-world throughput remain unverified.

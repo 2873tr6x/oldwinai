@@ -5,3 +5,7 @@ Read the [README](../README.md), [architecture](ARCHITECTURE.md), [extension gui
 Priorities are full installs on a disposable 1809 machine, proxy traffic validation and large-package timing. Do not test by terminating the client hosting a development session. Preserve explicit confirmation, separate per-client tasks, publisher checks, rollback and conservative cleanup. The display name ChatGPT (Codex) is pinned to OpenAI.Codex.
 
 Record new evidence with date and boundaries. Never commit captured SOAP cookies, temporary URLs, local settings, real client data or build outputs.
+
+## 0.2.0
+
+Use MSBuild with the Framework 4.7.2 targeting pack and C# 7.3. Package downloads use only tools/aria2/aria2c.exe. Update the engine fingerprint, distribution hashes and corresponding sources together. See TESTING.md for the local checks. Keep one ZIP and one root launcher.

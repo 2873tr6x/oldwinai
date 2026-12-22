@@ -25,3 +25,9 @@ Back up existing clients before the first update. Matching paths are replaced ev
 If replacement fails, oldwinai attempts to restore files. If a backup location is shown, stop further updates and copy that workspace and the target to a safe location first. Inspect the `old` tree relative to the target. It contains only moved files. Restore your complete backup if uncertain. After a crash, preserve any sibling `.oldwinai-*` directories until recovery is complete. Never delete an active workspace.
 
 Do not update a client that hosts work you cannot interrupt. Save conversations and files first. A successful file replacement and successful client startup are separate results.
+
+## Downloads
+
+Extract the entire ZIP. Keep tools/aria2/aria2c.exe alongside the manager. Restore the original archive if verification fails. No PATH lookup, global installation or RPC service is needed.
+
+Settings controls maximum connections per app from 1 to 16, default 4. Small packages and servers without range support may use fewer. aria2 handles transient retries with up to three attempts. Cancel stops that job before commit. A fresh attempt starts a new workspace. In system mode oldwinai resolves the proxy for the initial URL. Authenticated proxies may require additional configuration.

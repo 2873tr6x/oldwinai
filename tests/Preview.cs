@@ -11,7 +11,7 @@ internal static class Preview
 {
     public static void Run()
     {
-        Exception? error = null;
+        Exception error = null;
         var thread = new Thread(() =>
         {
             try { Draw(); } catch (Exception e) { error = e; }
@@ -22,7 +22,7 @@ internal static class Preview
         if (error != null) throw error;
     }
 
-    static BitmapFrame Capture(Window window, string? name = null)
+    static BitmapFrame Capture(Window window, string name = null)
     {
         var root = (FrameworkElement)window.Content;
         var size = new Size(window.Width - 16, window.Height - 40);
@@ -39,8 +39,10 @@ internal static class Preview
         {
             var png = new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(output));
-            using var stream = File.Create("assets/" + name + ".png");
-            png.Save(stream);
+            using (var stream = File.Create("assets/" + name + ".png"))
+            {
+                png.Save(stream);
+            }
         }
         var meta = new BitmapMetadata("gif");
         meta.SetQuery("/grctlext/Delay", (ushort)80);
@@ -74,30 +76,37 @@ internal static class Preview
             foreach (int n in new[] { 10, 25, 41, 56, 69, 70, 90 })
             {
                 var first = window.Cards[0];
-                first.job ??= new CancellationTokenSource();
+                if (first.job == null) first.job = new CancellationTokenSource();
                 first.Render();
-                first.ShowProgress(n);
+                if (n >= 70) first.ShowProgress(n);
+                else first.ShowTransfer(new Transfer { Total = 1052222680, Bytes = 15000000L * n, Connections = 4, Rate = 12000000, Elapsed = TimeSpan.FromSeconds(n) });
                 if (n >= 25)
                 {
                     var second = window.Cards[1];
-                    second.job ??= new CancellationTokenSource();
+                    if (second.job == null) second.job = new CancellationTokenSource();
                     second.Render();
-                    second.ShowProgress(n - 19);
+                    second.ShowTransfer(new Transfer { Total = 600000000, Bytes = 8000000L * (n - 19), Connections = 4, Rate = 7000000, Elapsed = TimeSpan.FromSeconds(n - 19) });
                 }
-                gif.Frames.Add(Capture(window));
+                gif.Frames.Add(Capture(window, n == 41 ? "transfers" : null));
             }
         }
-        using var buffer = new MemoryStream();
-        gif.Save(buffer);
-        var bytes = buffer.ToArray();
-        int start = 13 + ((bytes[10] & 128) == 0 ? 0 : 6 << (bytes[10] & 7));
-        using var file = File.Create("assets/parallel.gif");
-        file.Write(bytes, 0, start);
-        using var writer = new BinaryWriter(file);
-        writer.Write(new byte[] { 33,255,11 });
-        writer.Write(System.Text.Encoding.ASCII.GetBytes("NETSCAPE2.0"));
-        writer.Write(new byte[] { 3,1,0,0,0 });
-        file.Write(bytes, start, bytes.Length - start);
-        app.Shutdown();
+        using (var buffer = new MemoryStream())
+        {
+            gif.Save(buffer);
+            var bytes = buffer.ToArray();
+            int start = 13 + ((bytes[10] & 128) == 0 ? 0 : 6 << (bytes[10] & 7));
+            using (var file = File.Create("assets/parallel.gif"))
+            {
+                file.Write(bytes, 0, start);
+                using (var writer = new BinaryWriter(file))
+                {
+                    writer.Write(new byte[] { 33, 255, 11 });
+                    writer.Write(System.Text.Encoding.ASCII.GetBytes("NETSCAPE2.0"));
+                    writer.Write(new byte[] { 3, 1, 0, 0, 0 });
+                    file.Write(bytes, start, bytes.Length - start);
+                    app.Shutdown();
+                }
+            }
+        }
     }
 }

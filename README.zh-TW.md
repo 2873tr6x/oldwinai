@@ -19,7 +19,7 @@
 
 ## 快速開始
 
-1. 下載預覽版的 `oldwinai.exe` 和 `SHA256SUMS.txt`，用 `Get-FileHash .\oldwinai.exe` 核對雜湊值。程式未簽署，需 .NET Framework 4.7.2 或更新版本。請放在用戶端資料夾之外。
+1. 下載 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip)，核對發行頁 SHA-256，完整解壓縮後執行根目錄的 **oldwinai.exe**，保留 tools 子資料夾。內附 aria2，無需另行安裝。每個用戶端下載執行緒數可在設定中選擇 1–16，預設 4。介面顯示進度、大小、速度、實際連線數、已用與剩餘時間。程式未簽署。
 2. 首次開啟時勾選需要的用戶端並繼續。可在設定中更改資料夾、語言、啟動時檢查與清理選項。預設使用系統代理，也能自訂 HTTP 代理或直接連線。
 3. 選擇完成後是否啟動，按安裝或更新並確認。檢查版本不會觸發安裝。更新會結束對應資料夾內的用戶端程序，請先儲存工作。
 
@@ -36,11 +36,12 @@
 
 ## 本機建置
 
-Windows · .NET 8 SDK · .NET Framework 4.7.2 Targeting Pack
+Windows · Visual Studio Build Tools (MSBuild, .NET desktop build tools) · .NET Framework 4.7.2 Targeting Pack
 
 ```powershell
 ./build.ps1
-./artifacts/oldwinai.exe
+Expand-Archive ./artifacts/release/oldwinai-win-x64.zip ./artifacts/app -Force
+./artifacts/app/oldwinai.exe
 ```
 
 [Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
