@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>../assets/oldwinai.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms"/>
+    <Resource Include="../assets/oldwinai.ico" Link="oldwinai.ico"/>
+    <EmbeddedResource Include="../assets/*.svg;../assets/LICENSE-LobeHub" LogicalName="%(Filename)%(Extension)"/>
+  </ItemGroup>
+</Project>

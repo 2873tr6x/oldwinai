@@ -1,0 +1,72 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using OldWinAI;
+if (args.Contains("--preview")) { try { Preview.Run(); } catch (Exception ex) { Console.WriteLine(ex); Environment.ExitCode = 1; } return; }
+if (args.Contains("--live"))
+{
+    using var client = new Settings().Network();
+    var store = new MicrosoftStoreClient(client);
+    foreach (var spec in new Settings().Clients)
+    {
+        var package = await store.CheckAsync(spec, CancellationToken.None);
+        Console.WriteLine($"{spec.Name}: {package.Version}; SHA256={package.Sha256}");
+        package = await store.ResolveDownloadAsync(package, CancellationToken.None);
+        Console.WriteLine($"Resolved: {package.Url!.Host}");
+        using var http = new Settings().Network();
+        using var request = new HttpRequestMessage(HttpMethod.Get, package.Url);
+        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 3);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+        using var stream = await response.Content.ReadAsStreamAsync();
+        if (response.StatusCode != System.Net.HttpStatusCode.PartialContent || !new BinaryReader(stream).ReadBytes(4).SequenceEqual(new byte[]{80,75,3,4})) throw new Exception("CDN");
+        Console.WriteLine($"Download probe: HTTP {(int)response.StatusCode}; ZIP header verified");
+    }
+    return;
+}
+
+int count = 0;
+void Check(bool value, string name) { if (!value) throw new Exception(name); Console.WriteLine("PASS " + name); count++; }
+object CatalogEntry(string fullName, string format = "Msix") => new { PackageFullName = fullName, PackageFormat = format, HashAlgorithm = "SHA256", Hash = "digest", FulfillmentData = new { WuCategoryId = "fdf7dba1-a7bc-4592-ad8e-04aa3b974675" } };
+var entries = new[] { CatalogEntry("OpenAI.Codex_1.0.0.0_x64__abc"), CatalogEntry("OpenAI.Codex_26.1027.6604.0_x64__abc"), CatalogEntry("OpenAI.Codex_99.0.0.0_arm64__abc"), CatalogEntry("OpenAI.Codex_99.0.0.0_x64_scale-100_abc"), CatalogEntry("Other.App_99.0.0.0_x64__abc"), CatalogEntry("OpenAI.Codex_99.0.0.0_x64__abc", "Emsix") };
+var json = new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new { Product = new { DisplaySkuAvailabilities = new[] { new { Sku = new { Properties = new { Packages = entries } } } } } });
+var selected = MicrosoftStoreClient.ParseCatalog(json, "OpenAI.Codex");
+Check(selected.Version == new Version(26, 1027, 6604, 0), "catalog numeric ordering, identity, architecture, resource and encrypted-package filtering");
+Check(selected.Sha256 == "digest" && selected.CategoryId == "fdf7dba1-a7bc-4592-ad8e-04aa3b974675", "catalog SHA256 and update category preserved");
+bool noPackage = false;
+try { MicrosoftStoreClient.ParseCatalog(json, "Missing.App"); } catch (InvalidDataException) { noPackage = true; }
+Check(noPackage, "no fabricated version for missing identity");
+Check(MicrosoftStoreClient.IsMicrosoftDownload(new Uri("http://tlu.dl.delivery.mp.microsoft.com/test")), "official HTTP CDN accepted for hash-verified downloads");
+Check(!MicrosoftStoreClient.IsMicrosoftDownload(new Uri("https://delivery.mp.microsoft.com.evil.example/test")), "lookalike CDN host rejected");
+Check(!MicrosoftStoreClient.IsMicrosoftDownload(new Uri("file:///C:/test")), "local file URI rejected");
+var fragments = System.Xml.Linq.XDocument.Parse("<Response><Xml>&lt;UpdateIdentity UpdateID=\"test\" /&gt;&lt;Properties /&gt;</Xml></Response>");
+MicrosoftStoreClient.ExpandFragments(fragments);
+Check(fragments.Descendants("UpdateIdentity").Single().Attribute("UpdateID")!.Value == "test", "escaped SOAP XML fragments expanded");
+var root = Path.Combine(Path.GetTempPath(), "UpdaterChecks-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    Check(Paths.FileIn(root, "app/test.exe") == Path.Combine(root, "app", "test.exe"), "valid nested executable");
+    foreach (var path in new[] { "../escape.exe", "app/../../escape.exe", "C:\\escape.exe" })
+    {
+        bool rejected = false;
+        try { Paths.FileIn(root, path); } catch (InvalidDataException) { rejected = true; }
+        Check(rejected, "reject archive traversal: " + path);
+    }
+    File.WriteAllText(Path.Combine(root, "AppxManifest.xml"), """
+    <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"><Identity Name="OpenAI.Codex" Publisher="CN=test" Version="26.1027.6604.0" ProcessorArchitecture="x64"/><Applications><Application Executable="app/ChatGPT.exe"/></Applications></Package>
+    """);
+    var manifest = UpdateService.ReadManifest(root);
+    Check(manifest.Identity == "OpenAI.Codex" && manifest.Version == selected.Version && manifest.Executable == "app/ChatGPT.exe", "manifest version and executable detection");
+}
+finally { Directory.Delete(root, true); }
+await InstallChecks.Run(Check);
+Console.WriteLine($"{count} checks passed.");
+
+
+

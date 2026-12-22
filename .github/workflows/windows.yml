@@ -1,0 +1,50 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build and run offline checks
+        shell: pwsh
+        run: ./build.ps1
+      - name: Match release tag to assembly version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path artifacts/oldwinai.exe).Path).Version.ToString(3)
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match v$version" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oldwinai-x64
+          path: artifacts/
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oldwinai-x64
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" oldwinai.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "oldwinai $GITHUB_REF_NAME · Preview" --notes "Windows x64 · .NET Framework 4.7.2+. Download oldwinai.exe and verify SHA256SUMS.txt. Unsigned preview. Back up existing client folders first. See README and CHANGELOG for compatibility limits."

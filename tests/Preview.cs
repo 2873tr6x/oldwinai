@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using System.Threading;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Controls;
+using OldWinAI;
+
+internal static class Preview
+{
+    public static void Run()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try { Draw(); } catch (Exception e) { error = e; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (error != null) throw error;
+    }
+
+    static BitmapFrame Capture(Window window, string? name = null)
+    {
+        var root = (FrameworkElement)window.Content;
+        var size = new Size(window.Width - 16, window.Height - 40);
+        root.DataContext = window.DataContext;
+        root.Measure(size);
+        root.Arrange(new Rect(size));
+        root.UpdateLayout();
+        var output = new RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
+        var background = new DrawingVisual();
+        using (var context = background.RenderOpen()) context.DrawRectangle(window.Background, null, new Rect(size));
+        output.Render(background);
+        output.Render(root);
+        if (name != null)
+        {
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(output));
+            using var stream = File.Create("assets/" + name + ".png");
+            png.Save(stream);
+        }
+        var meta = new BitmapMetadata("gif");
+        meta.SetQuery("/grctlext/Delay", (ushort)80);
+        return BitmapFrame.Create(output, null, meta, null);
+    }
+
+    static void Draw()
+    {
+        var app = new Application();
+        var config = new Settings { Language = 1, AutoCheck = false };
+        Capture(new Dashboard(config), "welcome");
+        config.ShowCodex = config.ShowClaude = true;
+        Capture(new Preferences(config), "settings");
+        var gif = new GifBitmapEncoder();
+        for (int language = 1; language <= 3; language++)
+        {
+            config.Language = language;
+            var window = new Dashboard(config);
+            int i = 0;
+            foreach (var card in window.Cards)
+            {
+                var client = config.Clients[i++];
+                if (i == 1) card.local = new PackageInfo(client.Identity, client.Publisher, new Version("26.1027.6604.0"), "x64", "");
+                card.remote = new StorePackage("", new Version(i == 1 ? "26.1215.9514.0" : "19.39161.7.0"), null);
+                card.Render();
+                card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可安装", "可安裝" })[language - 1];
+            }
+            var frame = Capture(window, "dashboard-" + language);
+            if (language != 1) continue;
+            gif.Frames.Add(frame);
+            foreach (int n in new[] { 10, 25, 41, 56, 69, 70, 90 })
+            {
+                var first = window.Cards[0];
+                first.job ??= new CancellationTokenSource();
+                first.Render();
+                first.ShowProgress(n);
+                if (n >= 25)
+                {
+                    var second = window.Cards[1];
+                    second.job ??= new CancellationTokenSource();
+                    second.Render();
+                    second.ShowProgress(n - 19);
+                }
+                gif.Frames.Add(Capture(window));
+            }
+        }
+        using var buffer = new MemoryStream();
+        gif.Save(buffer);
+        var bytes = buffer.ToArray();
+        int start = 13 + ((bytes[10] & 128) == 0 ? 0 : 6 << (bytes[10] & 7));
+        using var file = File.Create("assets/parallel.gif");
+        file.Write(bytes, 0, start);
+        using var writer = new BinaryWriter(file);
+        writer.Write(new byte[] { 33,255,11 });
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("NETSCAPE2.0"));
+        writer.Write(new byte[] { 3,1,0,0,0 });
+        file.Write(bytes, start, bytes.Length - start);
+        app.Shutdown();
+    }
+}
