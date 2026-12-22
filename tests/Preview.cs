@@ -52,7 +52,7 @@ internal static class Preview
         var app = new Application();
         var config = new Settings { Language = 1, AutoCheck = false };
         Capture(new Dashboard(config), "welcome");
-        config.ShowCodex = config.ShowClaude = true;
+        foreach (var spec in config.Clients) config.Choices.Add(new Choice { Key = spec.Key, Directory = spec.Directory, Enabled = true });
         Capture(new Preferences(config), "settings");
         var gif = new GifBitmapEncoder();
         for (int language = 1; language <= 3; language++)
@@ -62,8 +62,8 @@ internal static class Preview
             int i = 0;
             foreach (var card in window.Cards)
             {
-                var client = config.Clients[i++];
-                if (i == 1) card.local = new PackageInfo(client.Identity, client.Publisher, new Version("26.1027.6604.0"), "x64", "");
+                i++;
+                if (i == 1) card.local = new Installed(new Version("26.1027.6604.0"));
                 card.remote = new StorePackage("", new Version(i == 1 ? "26.1215.9514.0" : "19.39161.7.0"), null);
                 card.Render();
                 card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可安装", "可安裝" })[language - 1];

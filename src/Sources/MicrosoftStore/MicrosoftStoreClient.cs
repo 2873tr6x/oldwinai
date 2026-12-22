@@ -56,9 +56,9 @@ public sealed class MicrosoftStoreClient
     }
     public async Task<StorePackage> CheckAsync(ClientSpec client, CancellationToken token)
     {
-        using var response = await Http.GetAsync($"https://displaycatalog.mp.microsoft.com/v7.0/products/{Uri.EscapeDataString(client.StoreId)}?market=US&languages=en-US", token);
+        using var response = await Http.GetAsync($"https://displaycatalog.mp.microsoft.com/v7.0/products/{Uri.EscapeDataString(((StoreSource)client.Source).ProductId)}?market=US&languages=en-US", token);
         response.EnsureSuccessStatusCode();
-        return ParseCatalog(await response.Content.ReadAsStringAsync(), client.Identity);
+        return ParseCatalog(await response.Content.ReadAsStringAsync(), ((StoreSource)client.Source).Identity);
     }
     private async Task<XDocument> SoapAsync(string action, string body, CancellationToken token)
     {

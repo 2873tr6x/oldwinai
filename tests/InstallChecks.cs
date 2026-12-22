@@ -42,7 +42,7 @@ internal sealed class InstallChecks : HttpMessageHandler
                 var bytes = Encoding.UTF8.GetBytes(data);
                 entry.Write(bytes, 0, bytes.Length);
             }
-            Add("AppxManifest.xml", $"<Package><Identity Name='{client.Identity}' Publisher='{client.Publisher}' Version='{version}.0.0.0' ProcessorArchitecture='x64'/><Application Executable='app/test.exe'/></Package>");
+            Add("AppxManifest.xml", $"<Package><Identity Name='{((StoreSource)client.Source).Identity}' Publisher='{((StoreSource)client.Source).Publisher}' Version='{version}.0.0.0' ProcessorArchitecture='x64'/><Application Executable='app/test.exe'/></Package>");
             Add("app/test.exe", version.ToString());
             string map = "";
             if (version == 1)
@@ -61,9 +61,20 @@ internal sealed class InstallChecks : HttpMessageHandler
     public static async Task Run(Action<bool,string> check)
     {
         var temp = Path.Combine(Path.GetTempPath(), "oldwinai-" + Guid.NewGuid().ToString("N"));
-        var settings = new Settings { Codex = Path.Combine(temp,"A"), Claude = Path.Combine(temp,"B") };
-        var a = settings.Clients[0];
-        var b = settings.Clients[1];
+        var a = Catalog.All[0] with { Directory = Path.Combine(temp,"A") };
+        var b = Catalog.All[1] with { Directory = Path.Combine(temp,"B") };
+        var third = a with { Key = "fixture", Directory = Path.Combine(temp,"C") };
+        var settings = new Settings { Choices = [new Choice { Key = third.Key, Directory = temp, Enabled = true }] };
+        using var xml = new MemoryStream();
+        var serializer = new System.Xml.Serialization.XmlSerializer(typeof(Settings));
+        serializer.Serialize(xml, settings);
+        xml.Position = 0;
+        var restored = (Settings)serializer.Deserialize(xml);
+        var bound = restored.Bind(Catalog.Register(third,b,a));
+        bool duplicate = false;
+        try { Catalog.Register(a,a); } catch (InvalidDataException) { duplicate = true; }
+        check(duplicate, "duplicate module keys rejected");
+        check(bound.Length == 3 && bound[0].Directory == temp && restored.Enabled("fixture") && bound[2] == a, "third client settings survive reorder and XML roundtrip");
         var server = new InstallChecks();
         var other = new InstallChecks();
         using var one = new HttpClient(server);

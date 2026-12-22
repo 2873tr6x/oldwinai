@@ -7,7 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms"/>
+    <EmbeddedResource Include="../LICENSE" LogicalName="LICENSE"/>
     <Resource Include="../assets/oldwinai.ico" Link="oldwinai.ico"/>
-    <EmbeddedResource Include="../assets/*.svg;../assets/LICENSE-LobeHub" LogicalName="%(Filename)%(Extension)"/>
+    <EmbeddedResource Include="Clients/**/*.svg;../assets/LICENSE-LobeHub" LogicalName="%(Filename)%(Extension)"/>
   </ItemGroup>
 </Project>

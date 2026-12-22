@@ -13,26 +13,23 @@ namespace System.Runtime.CompilerServices { internal static class IsExternalInit
 
 namespace OldWinAI
 {
-    public record ClientSpec(string Name, string Directory, string StoreId, string Identity, string Publisher);
-    public record PackageInfo(string Identity, string Publisher, Version Version, string Architecture, string Executable);
-    public record StorePackage(string FileName, Version Version, Uri? Url, string? Sha256 = null, string? CategoryId = null);
 
     public class Settings
     {
         public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "oldwinai");
         static readonly string Config = Path.Combine(Home, "settings.xml");
         public int Language, Proxy;
-        public bool ShowCodex, ShowClaude;
-        public bool FirstRun => !ShowCodex && !ShowClaude;
         public bool AutoCheck = true, Clean = true;
         public string Address = "";
-        public string Codex = Path.Combine(@"C:\ai_client", "Codex");
-        public string Claude = Path.Combine(@"C:\ai_client", "Claude");
+        public List<Choice> Choices = [];
 
-        public ClientSpec[] Clients => [
-            new("ChatGPT (Codex)", Codex, "9PLM9XGG6VKS", "OpenAI.Codex", "CN=50BDFD77-8903-4850-9FFE-6E8522F64D5B"),
-            new("Claude", Claude, "9P6K58THS811", "AnthropicPBC.Claude", "CN=0ED83B57-1FA9-465C-98F8-41F190D0DF7F")
-        ];
+        public bool Enabled(string key) => Choices.Any(x => x.Key == key && x.Enabled);
+        public bool FirstRun => !Catalog.All.Any(c => Enabled(c.Key));
+
+        [XmlIgnore]
+        public ClientSpec[] Clients => Bind(Catalog.All);
+        internal ClientSpec[] Bind(IEnumerable<ClientSpec> catalog) => catalog.Select(c =>
+            c with { Directory = Choices.SingleOrDefault(x => x.Key == c.Key)?.Directory ?? c.Directory }).ToArray();
 
         public int Locale => Language != 0 ? Language : Detect(CultureInfo.CurrentUICulture.Name);
         public static int Detect(string name) => !name.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? 1 :
@@ -55,9 +52,15 @@ namespace OldWinAI
         {
             if (Language is < 0 or > 3 || Proxy is < 0 or > 2) throw new InvalidDataException();
             using var network = Network();
-            Codex = Paths.Root(Codex);
-            Claude = Paths.Root(Claude);
-            if (Paths.Overlap(Codex, Claude)) throw new IOException("Codex / Claude");
+            var roots = new List<string>();
+            foreach (var spec in Clients)
+            {
+                var root = Paths.Root(spec.Directory);
+                if (roots.Any(r => Paths.Overlap(r, root))) throw new IOException(root);
+                roots.Add(root);
+                var choice = Choices.SingleOrDefault(x => x.Key == spec.Key);
+                if (choice != null) choice.Directory = root;
+            }
         }
 
         public static Settings Load()

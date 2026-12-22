@@ -12,7 +12,7 @@ if (args.Contains("--live"))
 {
     using var client = new Settings().Network();
     var store = new MicrosoftStoreClient(client);
-    foreach (var spec in new Settings().Clients)
+    foreach (var spec in new Settings().Clients.Where(s => s.Source is StoreSource))
     {
         var package = await store.CheckAsync(spec, CancellationToken.None);
         Console.WriteLine($"{spec.Name}: {package.Version}; SHA256={package.Sha256}");
@@ -65,8 +65,14 @@ try
     Check(manifest.Identity == "OpenAI.Codex" && manifest.Version == selected.Version && manifest.Executable == "app/ChatGPT.exe", "manifest version and executable detection");
 }
 finally { Directory.Delete(root, true); }
+foreach (var mode in new[] { 0, 1, 2 })
+{
+    using var client = new Settings { Proxy = mode, Address = "http://127.0.0.1:8080" }.Network();
+    Check(client.Timeout.TotalSeconds == 90, "HTTP client creation for proxy mode " + mode);
+}
+bool badProxy = false;
+try { using var rejected = new Settings { Proxy = 1, Address = "http://name:pass@localhost" }.Network(); }
+catch (ArgumentException) { badProxy = true; }
+Check(badProxy, "proxy credentials rejected");
 await InstallChecks.Run(Check);
 Console.WriteLine($"{count} checks passed.");
-
-
-
