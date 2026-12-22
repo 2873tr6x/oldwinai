@@ -1,6 +1,6 @@
 # Maintainer handoff
 
-Read the [README](../README.md), [architecture](ARCHITECTURE.md), [extension guide](CLIENTS.md) and [validation record](TESTING.md). The preview targets net472 WPF x64 and has two registered modules. Build and test with `./build.ps1`. Follow [release steps](RELEASING.md) for tags.
+Read the [README](../README.md), [architecture](ARCHITECTURE.md), [extension guide](CLIENTS.md) and [validation record](TESTING.md). The manager targets net472 WPF x64 and has two registered modules. Build and test with `./build.ps1`. Follow [release steps](RELEASING.md) for tags.
 
 Priorities are full installs on a disposable 1809 machine, proxy traffic validation and large-package timing. Do not test by terminating the client hosting a development session. Preserve explicit confirmation, separate per-client tasks, publisher checks, rollback and conservative cleanup. The display name ChatGPT (Codex) is pinned to OpenAI.Codex.
 
@@ -9,3 +9,7 @@ Record new evidence with date and boundaries. Never commit captured SOAP cookies
 ## 0.2.0
 
 Use MSBuild with the Framework 4.7.2 targeting pack and C# 7.3. Package downloads use only tools/aria2/aria2c.exe. Update the engine fingerprint, distribution hashes and corresponding sources together. See TESTING.md for the local checks. Keep one ZIP and one root launcher.
+
+## 0.2.1
+
+The About dialog holds version and platform details. The dashboard displays stage-specific progress with throttled updates. Publish completed iterations on main with matching release tags after validation. The workflow now publishes regular releases.

@@ -3,7 +3,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 
 [![Windows CI](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml)
-[![Preview](https://img.shields.io/github/v/release/2873tr6x/oldwinai?include_prereleases&color=007561)](https://github.com/2873tr6x/oldwinai/releases)
+[![Release](https://img.shields.io/github/v/release/2873tr6x/oldwinai?color=007561)](https://github.com/2873tr6x/oldwinai/releases)
 ![Target](https://img.shields.io/badge/Windows_10-LTSC_2019_x64-10203b)
 ![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
 [![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
@@ -15,11 +15,11 @@
 ![WPF dashboard showing an available update and a first install](assets/dashboard-1.png)
 
 > [!IMPORTANT]
-> **Preview for Windows 10 Enterprise LTSC 2019 (1809) x64.** oldwinai extracts the main MSIX or APPX directly, skipping the Windows package installer's minimum-version check. It cannot supply missing Windows APIs, runtimes, registration or services. A successful download does not guarantee the client will launch. [Validation status](docs/TESTING.md)
+> **For Windows 10 Enterprise LTSC 2019 (1809) x64.** oldwinai extracts the main MSIX or APPX directly, skipping the Windows package installer's minimum-version check. It cannot supply missing Windows APIs, runtimes, registration or services. A successful download does not guarantee the client will launch. [Validation status](docs/TESTING.md)
 
 ## Start here
 
-1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip). Compare the SHA-256 from Get-FileHash with the release notes. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
+1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip). Compare the SHA-256 from Get-FileHash with the release notes. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
 2. Run as a regular user with .NET Framework 4.7.2 or later. Select one or both apps. **Continue** saves the selection. **Settings** lets you pick another writable folder or adopt an existing extracted package.
 3. Choose **Launch after install** or **Install only**, then click **Install** or **Update**. Review the path and version before confirming. Save open work first. An update closes running processes in that client's folder.
 
@@ -43,6 +43,10 @@ System language and proxy are the defaults. Choose English, Simplified Chinese o
 All package downloads use bundled aria2. Settings allows 1–16 connections per app (default 4). Watch transferred bytes, total size, percentage, speed, active connections, elapsed time and ETA.
 
 ![Illustration of two concurrent jobs](assets/parallel.gif)
+
+The arrow points toward the newer version. Bold digits mark changed fields. A check means both versions match.
+
+Verification and extraction track bytes. Installation tracks completed files. See **About** for the manager version and platform.
 
 *WPF views rendered with sample versions and simulated progress.* Each card owns its check, download, progress and cancellation. Start a second job while the first runs. Settings stay locked during active work. Checks alone never install updates.
 

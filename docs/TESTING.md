@@ -33,3 +33,7 @@ These versions are observations. Neither live package was fully downloaded, inst
 ## 0.2.0 preview
 
 36 offline checks passed, including default, boundary, invalid and persisted connection settings. Synthetic installs inject a file writer. A separate 32 MiB loopback fixture exercised the actual aria2c.exe with four simultaneous connections, byte counts and throughput. To reproduce, put the release tools folder beside Checks.exe, serve a throttled 33554432-byte /fixture with HTTP Range support on 127.0.0.1:18982 and run Checks.exe --aria-test. Local packaging was inspected for one root EXE. Full live installations and real-world throughput remain unverified.
+
+## 0.2.1
+
+39 offline checks passed, including start and completion counts for SHA-256 verification, extraction and installation using a synthetic package. WPF previews were regenerated. [Sample progress](../assets/progress.png) shows simultaneous extraction and installation with simulated values. Full live client installation remains unverified. Narrow-window renders cover [English](../assets/compact.png) and [Simplified Chinese](../assets/comparison.png), including locally newer and equal versions.

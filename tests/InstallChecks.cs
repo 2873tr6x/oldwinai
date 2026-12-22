@@ -85,11 +85,13 @@ internal sealed class InstallChecks
             check(bound.Length == 3 && bound[0].Directory == temp && restored.Enabled("fixture") && bound[2].Directory == a.Directory, "third client settings survive reorder and XML roundtrip");
             var server = new InstallChecks();
             var other = new InstallChecks();
-            using (var one = new HttpClient())
+            using (var one = new Settings().Network())
             {
                 using (var two = new HttpClient())
                 {
                     var installer = new UpdateService(one, server.Download);
+                    var events = new System.Collections.Generic.List<Transfer>();
+                    one.Changed = events.Add;
                     async Task Reject(StorePackage package, string name)
                     {
                         bool failed = false;
@@ -108,6 +110,13 @@ internal sealed class InstallChecks
                         check(!active.IsCompleted && UpdateService.Local(b)?.Version.Major == 1, "B installs while A is paused");
                         server.Resume.SetResult(true);
                         await active;
+                        foreach (var phase in new[] { Transfer.Phase.Verify, Transfer.Phase.Extract, Transfer.Phase.Install })
+                        {
+                            var steps = events.Where(x => x.Stage == phase).ToList();
+                            var end = steps.Last();
+                            check(steps.First().Bytes == 0 && end.Total > 0 && end.Bytes == end.Total &&
+                                (phase == Transfer.Phase.Verify || end.FileCount > 0 && end.Files == end.FileCount), phase + " progress");
+                        }
                         var path = a.Directory;
                         File.WriteAllText(Path.Combine(path, "modified"), "new");
                         File.WriteAllText(Path.Combine(path, "extra"), "keep");

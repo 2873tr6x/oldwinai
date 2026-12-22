@@ -21,7 +21,7 @@ namespace OldWinAI
         protected Settings config;
         protected static readonly Brush Navy = Paint("#10203B"), Muted = Paint("#51627C"),
             Teal = Paint("#007561"), Paper = Paint("#F1F5F9"), White = Brushes.White;
-        static Brush Paint(string color) => (Brush)new BrushConverter().ConvertFromString(color);
+        protected static Brush Paint(string color) => (Brush)new BrushConverter().ConvertFromString(color);
         protected string T(string text) => text.Split('|')[config.Locale - 1];
         protected static Thickness Gap(double n) => new Thickness(0, 0, 0, n);
         protected static TextBlock LabelOf(string text, double size = 14, Brush ink = null) => new TextBlock()

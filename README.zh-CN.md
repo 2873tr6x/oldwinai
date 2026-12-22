@@ -3,14 +3,14 @@
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 
 [![Windows CI](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml)
-[![Preview](https://img.shields.io/github/v/release/2873tr6x/oldwinai?include_prereleases&color=007561)](https://github.com/2873tr6x/oldwinai/releases)
+[![Release](https://img.shields.io/github/v/release/2873tr6x/oldwinai?color=007561)](https://github.com/2873tr6x/oldwinai/releases)
 ![Target](https://img.shields.io/badge/Windows_10-LTSC_2019_x64-10203b)
 ![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
 [![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
 
 **面向旧版 Windows 的 AI 客户端管理器。** 自选客户端，查看本地和最新版本，独立安装、更新和启动。
 
-[下载预览版](https://github.com/2873tr6x/oldwinai/releases) · [使用与恢复](docs/GUIDE.md) · [新增客户端](docs/CLIENTS.md) · [反馈问题](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+[下载正式版](https://github.com/2873tr6x/oldwinai/releases) · [使用与恢复](docs/GUIDE.md) · [新增客户端](docs/CLIENTS.md) · [反馈问题](https://github.com/2873tr6x/oldwinai/issues/new/choose)
 
 ![oldwinai](assets/dashboard-2.png)
 
@@ -19,7 +19,7 @@
 
 ## 快速开始
 
-1. 下载 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip)，核对发布页 SHA-256，完整解压后运行根目录的 **oldwinai.exe**，保留 tools 子目录。内置 aria2，无需单独安装。每个客户端下载线程数可在设置中选择 1–16，默认 4。界面显示进度、大小、速度、实际连接数、已用和剩余时间。程序未签名。
+1. 下载 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip)，核对发布页 SHA-256，完整解压后运行根目录的 **oldwinai.exe**，保留 tools 子目录。内置 aria2，无需单独安装。每个客户端下载线程数可在设置中选择 1–16，默认 4。界面显示进度、大小、速度、实际连接数、已用和剩余时间。程序未签名。
 2. 首次打开时勾选所需客户端并继续。可在设置中更改目录、语言、启动时检查和清理选项。默认使用系统代理，也可自定义 HTTP 代理或直连。
 3. 选择完成后是否启动，点击安装或更新并确认。检查版本不会触发安装。更新会结束对应目录内的客户端进程，请先保存工作。
 
@@ -31,6 +31,10 @@
 已有解压版请先备份，再把目录指向含有 `AppxManifest.xml` 的根目录。ChatGPT (Codex) 只匹配 `OpenAI.Codex`。取消勾选只会隐藏卡片。
 
 ![WPF](assets/parallel.gif)
+
+箭头指向较新的版本，变化的数字段加粗显示。对勾表示版本一致。
+
+校验和解压按字节显示进度，安装按文件数显示进度。点击右上角的“关于”查看版本和平台。
 
 动图使用模拟进度。每个客户端可独立下载和取消。校验完成才关闭对应进程，提交时不可取消。更新覆盖同名文件，失败时尝试回滚。清理仅处理旧包块映射能验证且新版不再提供的文件。
 

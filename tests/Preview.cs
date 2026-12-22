@@ -49,6 +49,13 @@ internal static class Preview
         return BitmapFrame.Create(output, null, meta, null);
     }
 
+    static Transfer Example(bool install) => new Transfer {
+        Stage = install ? Transfer.Phase.Install : Transfer.Phase.Extract,
+        Bytes = install ? 736 : 784000000, Total = install ? 950 : 1260000000,
+        Files = install ? 736 : 315, FileCount = install ? 950 : 821,
+        Name = install ? "icudtl.dat" : "app.asar", Elapsed = TimeSpan.FromSeconds(install ? 3 : 12)
+    };
+
     static void Draw()
     {
         var app = new Application();
@@ -71,14 +78,39 @@ internal static class Preview
                 card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可安装", "可安裝" })[language - 1];
             }
             var frame = Capture(window, "dashboard-" + language);
-            if (language != 1) continue;
+            if (language == 2)
+                {
+                    window.Width = 630;
+                    window.Cards[0].local = new Installed(new Version("26.1225.9000.0"));
+                    window.Cards[0].status.Text = "本机版本更高";
+                    window.Cards[1].local = new Installed(window.Cards[1].remote.Version);
+                    window.Cards[1].status.Text = "已是最新";
+                    foreach (var item in window.Cards) item.Render();
+                    Capture(window, "comparison");
+                }
+                if (language == 3)
+                {
+                    foreach (var item in window.Cards)
+                    {
+                        item.job = new CancellationTokenSource();
+                        item.Render();
+                    }
+                    window.Cards[0].ShowTransfer(Example(false));
+                    window.Cards[1].ShowProgress(90);
+                    window.Cards[1].ShowTransfer(Example(true));
+                    Capture(window, "progress");
+                }
+                if (language != 1) continue;
+            window.Width = 630;
+            Capture(window, "compact");
+            window.Width = 752;
             gif.Frames.Add(frame);
             foreach (int n in new[] { 10, 25, 41, 56, 69, 70, 90 })
             {
                 var first = window.Cards[0];
                 if (first.job == null) first.job = new CancellationTokenSource();
                 first.Render();
-                if (n >= 70) first.ShowProgress(n);
+                if (n >= 70) { first.ShowProgress(n); first.ShowTransfer(Example(n == 90)); }
                 else first.ShowTransfer(new Transfer { Total = 1052222680, Bytes = 15000000L * n, Connections = 4, Rate = 12000000, Elapsed = TimeSpan.FromSeconds(n) });
                 if (n >= 25)
                 {

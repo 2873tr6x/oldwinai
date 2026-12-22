@@ -23,7 +23,7 @@ namespace OldWinAI
         public Dashboard(Settings options) : base(options)
         {
             Title = "oldwinai";
-            Width = 752; Height = 562; MinWidth = 630; MinHeight = 350;
+            Width = 752; Height = Math.Min(552, SystemParameters.WorkArea.Height); MinWidth = 630; MinHeight = 350;
             Build();
             Loaded += (sender, args) => Refresh();
             Closing += (_, e) =>
@@ -34,6 +34,36 @@ namespace OldWinAI
                     MessageBox.Show(this, T("Wait for active tasks or cancel them first.|请等待任务完成或先取消任务。|請等待工作完成或先取消工作。"), Title);
                 }
             };
+        }
+
+        void ShowAbout()
+        {
+            var dialog = new Window
+            {
+                Owner = this, Icon = Icon, Title = T("About oldwinai|关于 oldwinai|關於 oldwinai"),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Paper,
+                ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.WidthAndHeight,
+                FontFamily = FontFamily, FontSize = 14, ShowInTaskbar = false
+            };
+            var panel = new StackPanel { Margin = new Thickness(26) };
+            var name = LabelOf("  oldwinai", 24);
+            name.FontWeight = FontWeights.Bold;
+            panel.Children.Add(Row(new Image { Source = Icon, Width = 40, Height = 40 }, name));
+            var version = LabelOf("v" + typeof(Dashboard).Assembly.GetName().Version.ToString(3) + "    /    Windows x64");
+            version.Margin = new Thickness(0, 14, 0, 6);
+            panel.Children.Add(version);
+            panel.Children.Add(LabelOf(".NET Framework 4.7.2   ·   MIT", 13, Muted));
+            var close = ButtonOf(T("Close|关闭|關閉"), dialog.Close, true);
+            close.IsCancel = true;
+            var actions = Row(ButtonOf("GitHub", () =>
+            {
+                try { Process.Start("https://github.com/2873tr6x/oldwinai"); }
+                catch (System.ComponentModel.Win32Exception ex) { MessageBox.Show(dialog, ex.Message, "GitHub"); }
+            }), close);
+            actions.Margin = new Thickness(0, 22, 0, 0);
+            panel.Children.Add(actions);
+            dialog.Content = panel;
+            dialog.ShowDialog();
         }
 
         void Build()
@@ -54,7 +84,7 @@ namespace OldWinAI
             var all = ButtonOf(T("Check all|全部检查|全部檢查"), () => Refresh(true));
             if (config.FirstRun) all.Visibility = Visibility.Collapsed;
             var title = Line(Row(new Image { Source = Icon, Width = 40, Height = 40 }, brand),
-                Row(all, settings));
+                Row(all, settings, ButtonOf(T("About|关于|關於"), ShowAbout)));
             title.Margin = Gap(22);
             panel.Children.Add(title);
             if (config.FirstRun)
@@ -101,7 +131,6 @@ namespace OldWinAI
                 Cards.Add(card);
                 panel.Children.Add(card.View);
             }
-            panel.Children.Add(LabelOf("v" + typeof(Dashboard).Assembly.GetName().Version.ToString(3) + "    /    Windows x64", 12, Muted));
         }
 
         void Refresh(bool manual = false)
@@ -113,7 +142,8 @@ namespace OldWinAI
         {
             readonly Dashboard owner;
             readonly ClientSpec spec;
-            internal readonly TextBlock versions = LabelOf("", 14, Muted), status = LabelOf("", 14, Teal);
+            readonly Grid versions = new Grid();
+            internal readonly TextBlock status = LabelOf("", 14, Teal);
             readonly TextBlock detail = LabelOf("", 13, Muted);
             readonly ProgressBar progress = new ProgressBar() { Minimum = 0, Maximum = 100, Height = 4, Foreground = Teal, BorderThickness = new Thickness(0), Background = Paper };
             readonly Button check, apply, launch, more;
@@ -144,7 +174,11 @@ namespace OldWinAI
                 };
                 var panel = new StackPanel { Margin = new Thickness(20, 15, 20, 17) };
                 panel.Children.Add(Line(name, Row(check, launch, more)));
-                versions.Margin = new Thickness(0, 5, 0, 14);
+                versions.Margin = new Thickness(0, 14, 0, 0);
+                versions.ColumnDefinitions.Add(new ColumnDefinition());
+                versions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+                versions.ColumnDefinitions.Add(new ColumnDefinition());
+                progress.Margin = new Thickness(0, 12, 0, 0);
                 panel.Children.Add(versions);
                 panel.Children.Add(progress);
                 detail.Visibility = Visibility.Collapsed;
@@ -181,6 +215,73 @@ namespace OldWinAI
                 status.Foreground = Brushes.Firebrick;
             }
 
+            Border VersionTile(bool latest, Version value, Version other, bool accent)
+            {
+                var icon = new System.Windows.Shapes.Path
+                {
+                    Data = Geometry.Parse(latest
+                        ? "M4,13 C0,13 0,6 4,6 C5,0 14,0 15,7 C20,7 20,13 16,13 Z"
+                        : "M1,2 H17 V12 H1 Z M9,12 V16 M5,16 H13"),
+                    Stroke = accent ? Teal : Muted, StrokeThickness = 1.5,
+                    StrokeLineJoin = PenLineJoin.Round, VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 8, 0)
+                };
+                var label = LabelOf(latest ? T("Latest|最新|最新") : T("Local|本机|本機"), 13, accent ? Teal : Muted);
+                var number = LabelOf("", 16);
+                number.Margin = new Thickness(8, 0, 0, 0);
+                number.HorizontalAlignment = HorizontalAlignment.Right;
+                number.FontFamily = new FontFamily("Consolas");
+                if (value == null)
+                    number.Text = latest ? "—" : (remote == null ? "—" : T("Not installed|未安装|未安裝"));
+                else
+                {
+                    var parts = value.ToString().Split('.');
+                    var baseline = other?.ToString().Split('.');
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        if (i > 0) number.Inlines.Add(".");
+                        var run = new System.Windows.Documents.Run(parts[i]);
+                        if (accent && (baseline == null || i >= baseline.Length || baseline[i] != parts[i]))
+                        {
+                            run.FontWeight = FontWeights.Bold;
+                            run.Foreground = Teal;
+                        }
+                        number.Inlines.Add(run);
+                    }
+                }
+                var content = new DockPanel();
+                content.Children.Add(Row(icon, label));
+                content.Children.Add(number);
+                return new Border { Background = accent ? Paint("#E1F7EF") : Paper,
+                    Padding = new Thickness(12, 9, 12, 9), CornerRadius = new CornerRadius(8), Child = content };
+            }
+
+            void CompareVersions()
+            {
+                versions.Children.Clear();
+                var here = local?.Version;
+                var there = remote?.Version;
+                bool newer = there != null && (here == null || there > here);
+                bool ahead = here != null && there != null && here > there;
+                versions.Children.Add(VersionTile(false, here, there, ahead));
+                var right = VersionTile(true, there, here, newer);
+                Grid.SetColumn(right, 2);
+                versions.Children.Add(right);
+                string glyph = there == null ? "M3,9 H6 M10,9 H13 M17,9 H20" :
+                    here == null ? "M11,1 V13 M6,8 L11,13 L16,8 M3,14 V17 H19 V14" :
+                    newer ? "M2,9 H20 M14,3 L20,9 L14,15" :
+                    ahead ? "M20,9 H2 M8,3 L2,9 L8,15" : "M3,9 L9,15 L19,3";
+                var symbol = new System.Windows.Shapes.Path
+                {
+                    Data = Geometry.Parse(glyph), HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center, Stroke = there == null ? Muted : Teal,
+                    StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round
+                };
+                Grid.SetColumn(symbol, 1);
+                versions.Children.Add(symbol);
+            }
+
             internal void Render()
             {
                 owner.settings.IsEnabled = !owner.Cards.Any(c => c.Busy);
@@ -189,8 +290,8 @@ namespace OldWinAI
                 apply.Content = Busy ? T("Cancel|取消|取消") : local == null ? T("Install|安装|安裝") : T("Update|更新|更新");
                 mode.IsEnabled = !Busy && remote != null && (local == null || remote.Version > local.Version);
                 apply.IsEnabled = Busy || mode.IsEnabled;
-                versions.Text = T("Installed|本地|本機") + "   " + (local?.Version.ToString() ?? "—") +
-                    T("        Latest|        最新|        最新") + "   " + (remote?.Version.ToString() ?? "—");
+                CompareVersions();
+                progress.Visibility = Busy ? Visibility.Visible : Visibility.Collapsed;
                 if (!Busy) { detail.Visibility = Visibility.Collapsed; progress.IsIndeterminate = false; progress.Value = 0; }
             }
 
@@ -204,7 +305,8 @@ namespace OldWinAI
                     Render();
                     if (online) remote = await Task.Run(() => spec.Source.Check(http, spec, token));
                     status.Text = !online ? "" : local == null ? T("Available|可安装|可安裝") :
-                        local.Version < remote.Version ? T("Update available|有新版本|有新版本") : T("Up to date|已是最新|已是最新");
+                        local.Version < remote.Version ? T("Update available|有新版本|有新版本") :
+                        local.Version > remote.Version ? T("Newer locally|本机版本更高|本機版本較新") : T("Up to date|已是最新|已是最新");
                 });
             }
 
@@ -233,16 +335,28 @@ namespace OldWinAI
 
             internal void ShowTransfer(Transfer data)
             {
-                if (data.Verifying)
-                {
-                    detail.Visibility = Visibility.Collapsed;
-                    status.Text = T("Verifying SHA-256…|正在校验 SHA-256…|正在驗證 SHA-256…");
-                    progress.IsIndeterminate = true;
-                    return;
-                }
                 double percent = data.Total > 0 ? 100d * data.Bytes / data.Total : 0;
                 progress.IsIndeterminate = data.Total <= 0;
                 progress.Value = percent;
+                if (data.Stage != Transfer.Phase.Download)
+                {
+                    bool install = data.Stage == Transfer.Phase.Install;
+                    bool verify = data.Stage == Transfer.Phase.Verify;
+                    var phase = verify ? T("Verifying SHA-256|校验 SHA-256|驗證 SHA-256") :
+                        install ? T("Installing|正在安装|正在安裝") : T("Extracting|正在解压|正在解壓縮");
+                    status.Text = $"{phase}  {percent:F1}%";
+                    string count = $"{data.Files:N0} / {data.FileCount:N0}" + T(" files| 个文件| 個檔案");
+                    string volume = $"{Size(data.Bytes)} / {Size(data.Total)}";
+                    detail.Visibility = Visibility.Visible;
+                    detail.Margin = new Thickness(0, 8, 0, 0);
+                    detail.TextWrapping = TextWrapping.NoWrap;
+                    detail.TextTrimming = TextTrimming.CharacterEllipsis;
+                    detail.Text = (install ? count : verify ? volume : volume + "    ·    " + count)
+                        + "    ·    " + T("Elapsed |已用 |已用 ") + Duration(data.Elapsed.TotalSeconds)
+                        + (string.IsNullOrEmpty(data.Name) ? "" : "    ·    " + data.Name);
+                    return;
+                }
+                detail.TextWrapping = TextWrapping.Wrap;
                 string total = data.Total > 0 ? Size(data.Total) : "—";
                 string eta = data.Rate > 0 && data.Total > data.Bytes ? Duration((data.Total - data.Bytes) / data.Rate) : "—";
                 status.Text = T("Downloading|下载中|下載中") + (data.Total > 0 ? $"  {percent:F1}%" : "") + $"    {Size(data.Rate)}/s";
@@ -259,10 +373,18 @@ namespace OldWinAI
             internal void ShowProgress(int n)
             {
                 detail.Visibility = Visibility.Collapsed;
-                progress.IsIndeterminate = n == 0;
-                progress.Value = n;
+                progress.IsIndeterminate = n != 100;
+                progress.Value = n == 100 ? 100 : 0;
                 if (n >= 80) apply.IsEnabled = false;
-                status.Text = n == 0 ? T("Resolving package…|正在解析包…|正在解析套件…") : n < 70 ? T("Downloading|下载中|下載中") : n == 70 ? T("Extracting…|正在解压…|正在解壓縮…") : n == 80 ? T("Closing client…|正在关闭客户端…|正在關閉用戶端…") : T("Installing…|正在安装…|正在安裝…");
+                switch (n)
+                {
+                    case 0: status.Text = T("Resolving package…|正在解析包…|正在解析套件…"); break;
+                    case 70: status.Text = T("Extracting…|正在解压…|正在解壓縮…"); break;
+                    case 75: status.Text = T("Checking files…|正在检查文件…|正在檢查檔案…"); break;
+                    case 80: status.Text = T("Closing client…|正在关闭客户端…|正在關閉用戶端…"); break;
+                    case 90: status.Text = T("Installing…|正在安装…|正在安裝…"); break;
+                    case 100: status.Text = T("Installed|已安装|已安裝"); break;
+                }
             }
 
             async void Run(Func<HttpClient, CancellationToken, Task> action)

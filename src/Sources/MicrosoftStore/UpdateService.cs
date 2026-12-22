@@ -74,9 +74,21 @@ namespace OldWinAI
             {
                 var network = http as DownloadClient;
                 await download(package.Url, work, network?.Options ?? new Settings(), network?.Changed, token);
+                var timer = Stopwatch.StartNew();
+                long last = -200;
+                void Update(Transfer.Phase phase, long current, long total, int done = 0, int count = 0, string path = null, bool force = false)
+                {
+                    // Limit synchronous dispatcher calls even for archives with many small files.
+                    if (!force && timer.ElapsedMilliseconds - last < 150) return;
+                    last = timer.ElapsedMilliseconds;
+                    network?.Changed?.Invoke(new Transfer {
+                        Stage = phase, Bytes = current, Total = total, Files = done,
+                        FileCount = count, Name = Path.GetFileName(path), Elapsed = timer.Elapsed
+                    });
+                }
                 using (var archive = new FileStream(Path.Combine(work, "package"), FileMode.Open, FileAccess.Read, FileShare.None))
                 {
-                    network?.Changed?.Invoke(new Transfer { Verifying = true });
+                    Update(Transfer.Phase.Verify, 0, archive.Length, force: true);
                     using (var sha = SHA256.Create())
                     {
                         var buffer = new byte[262144];
@@ -85,6 +97,7 @@ namespace OldWinAI
                         {
                             token.ThrowIfCancellationRequested();
                             sha.TransformBlock(buffer, 0, n, null, 0);
+                            Update(Transfer.Phase.Verify, archive.Position, archive.Length, force: archive.Position == archive.Length);
                         }
                         sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
                         if (Convert.ToBase64String(sha.Hash) != package.Sha256) throw new InvalidDataException("SHA-256");
@@ -93,6 +106,12 @@ namespace OldWinAI
                     archive.Position = 0;
                     using (var zip = new ZipArchive(archive, ZipArchiveMode.Read))
                     {
+                        var entries = zip.Entries.Where(e => !e.FullName.EndsWith("/") && !e.FullName.EndsWith("\\")).ToArray();
+                        long total = entries.Sum(e => e.Length), written = 0;
+                        int completed = 0;
+                        var chunk = new byte[131072];
+                        timer.Restart();
+                        Update(Transfer.Phase.Extract, 0, total, 0, entries.Length, force: true);
                         foreach (var entry in zip.Entries)
                         {
                             token.ThrowIfCancellationRequested();
@@ -104,12 +123,22 @@ namespace OldWinAI
                             {
                                 using (var output = new FileStream(dest, FileMode.CreateNew))
                                 {
-                                    await input.CopyToAsync(output, 131072, token);
+                                    int read;
+                                    while ((read = await input.ReadAsync(chunk, 0, chunk.Length, token)) > 0)
+                                    {
+                                        await output.WriteAsync(chunk, 0, read, token);
+                                        written += read;
+                                        Update(Transfer.Phase.Extract, written, total, completed, entries.Length, name);
+                                    }
+                                    if (output.Length != entry.Length) throw new InvalidDataException(name);
                                 }
                             }
+                            completed++;
+                            Update(Transfer.Phase.Extract, written, total, completed, entries.Length, name, completed == entries.Length);
                         }
                     }
                 }
+                report(75);
                 var next = ReadManifest(stage);
                 Verify(client, next, stage);
                 if (next.Version != package.Version || !Equals(Local(client), old)) throw new InvalidDataException("AppxManifest.xml");
@@ -117,10 +146,13 @@ namespace OldWinAI
                     .Select(f => f.Substring(stage.Length + 1)).ToArray();
                 var stale = clean && old != null ? Obsolete(root, files, token).ToArray() : Array.Empty<string>();
                 token.ThrowIfCancellationRequested();
-                report(80);
+                if (old != null) report(80);
                 token.ThrowIfCancellationRequested();
                 if (old != null) Stop(root);
                 report(90);
+                timer.Restart();
+                int processed = 0, operations = stale.Length + files.Length;
+                Update(Transfer.Phase.Install, 0, operations, 0, operations, force: true);
                 var journal = new Stack<Action>();
                 try
                 {
@@ -135,10 +167,14 @@ namespace OldWinAI
                             File.Move(dest, saved);
                             journal.Push(() => File.Move(saved, dest));
                         }
-                        if (!File.Exists(source)) continue;
-                        Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                        File.Move(source, dest);
-                        journal.Push(() => File.Delete(dest));
+                        if (File.Exists(source))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                            File.Move(source, dest);
+                            journal.Push(() => File.Delete(dest));
+                        }
+                        processed++;
+                        Update(Transfer.Phase.Install, processed, operations, processed, operations, relative, processed == operations);
                     }
                 }
                 catch (Exception failure)

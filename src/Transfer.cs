@@ -10,7 +10,10 @@ namespace OldWinAI
         public int Connections;
 
         public TimeSpan Elapsed;
-        public bool Verifying;
+        internal enum Phase { Download, Verify, Extract, Install }
+        internal Phase Stage;
+        internal int Files, FileCount;
+        internal string Name;
     }
 
     internal sealed class DownloadClient : HttpClient

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Compare local and catalog versions side by side with changed fields highlighted.
+- Show bytes during verification and extraction, file counts during extraction and installation, plus filenames and elapsed time.
+- Move the manager version and platform from the dashboard footer into About.
+- Publish regular releases with a stable download link.
+
 ## 0.2.0 · Preview · 2026-12-22
 
 - Use bundled aria2 for package downloads with 1–16 connections per client, default 4.

@@ -3,14 +3,14 @@
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 
 [![Windows CI](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/2873tr6x/oldwinai/actions/workflows/windows.yml)
-[![Preview](https://img.shields.io/github/v/release/2873tr6x/oldwinai?include_prereleases&color=007561)](https://github.com/2873tr6x/oldwinai/releases)
+[![Release](https://img.shields.io/github/v/release/2873tr6x/oldwinai?color=007561)](https://github.com/2873tr6x/oldwinai/releases)
 ![Target](https://img.shields.io/badge/Windows_10-LTSC_2019_x64-10203b)
 ![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
 [![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
 
 **為舊版 Windows 設計的 AI 用戶端管理器。** 自選用戶端、比較本機與最新版本，分別安裝、更新及啟動。
 
-[下載預覽版](https://github.com/2873tr6x/oldwinai/releases) · [使用與復原](docs/GUIDE.md) · [新增用戶端](docs/CLIENTS.md) · [回報問題](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+[下載正式版](https://github.com/2873tr6x/oldwinai/releases) · [使用與復原](docs/GUIDE.md) · [新增用戶端](docs/CLIENTS.md) · [回報問題](https://github.com/2873tr6x/oldwinai/issues/new/choose)
 
 ![oldwinai](assets/dashboard-3.png)
 
@@ -19,7 +19,7 @@
 
 ## 快速開始
 
-1. 下載 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/download/v0.2.0/oldwinai-win-x64.zip)，核對發行頁 SHA-256，完整解壓縮後執行根目錄的 **oldwinai.exe**，保留 tools 子資料夾。內附 aria2，無需另行安裝。每個用戶端下載執行緒數可在設定中選擇 1–16，預設 4。介面顯示進度、大小、速度、實際連線數、已用與剩餘時間。程式未簽署。
+1. 下載 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip)，核對發行頁 SHA-256，完整解壓縮後執行根目錄的 **oldwinai.exe**，保留 tools 子資料夾。內附 aria2，無需另行安裝。每個用戶端下載執行緒數可在設定中選擇 1–16，預設 4。介面顯示進度、大小、速度、實際連線數、已用與剩餘時間。程式未簽署。
 2. 首次開啟時勾選需要的用戶端並繼續。可在設定中更改資料夾、語言、啟動時檢查與清理選項。預設使用系統代理，也能自訂 HTTP 代理或直接連線。
 3. 選擇完成後是否啟動，按安裝或更新並確認。檢查版本不會觸發安裝。更新會結束對應資料夾內的用戶端程序，請先儲存工作。
 
@@ -31,6 +31,10 @@
 已有解壓縮版本請先備份，再將路徑指向含有 `AppxManifest.xml` 的根資料夾。ChatGPT (Codex) 只接受 `OpenAI.Codex`。取消勾選只會隱藏卡片。
 
 ![WPF](assets/parallel.gif)
+
+箭頭指向較新的版本，變動的數字段以粗體顯示。勾號表示版本一致。
+
+驗證與解壓縮按位元組顯示進度，安裝按檔案數量顯示進度。按右上角的「關於」查看版本與平台。
 
 動圖使用模擬進度。每個用戶端可獨立下載及取消。驗證完成才關閉對應程序，套用時無法取消。更新會覆蓋同名檔案，失敗時嘗試復原。清理只處理舊套件區塊對應表能驗證且新版不再提供的檔案。
 

@@ -4,4 +4,4 @@ Report vulnerabilities privately through [GitHub security advisories](https://gi
 
 Include version, Windows build, affected provider and a sanitized reproduction. Never attach personal settings, account data, signed URLs or live package cookies.
 
-The preview is unsigned. Hashes detect changes against the published checksum. Use a trusted release source, private user-writable paths and least privilege. See the [trust and recovery boundaries](docs/ARCHITECTURE.md).
+The Windows build is unsigned. Hashes detect changes against the published checksum. Use a trusted release source, private user-writable paths and least privilege. See the [trust and recovery boundaries](docs/ARCHITECTURE.md).

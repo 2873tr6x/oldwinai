@@ -40,9 +40,10 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: oldwinai-x64
-      - name: Publish preview
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "oldwinai $GITHUB_REF_NAME · Preview" --notes "Windows x64 · .NET Framework 4.7.2+. Extract the entire ZIP and run oldwinai.exe. Includes aria2c.exe. SHA-256 $(cut -d " " -f 1 SHA256SUMS.txt). Unsigned preview. Back up existing client folders first. See README and CHANGELOG for compatibility limits."
+          hash=$(cut -d " " -f 1 SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "oldwinai $GITHUB_REF_NAME" --notes "Windows x64 · .NET Framework 4.7.2+. Extract the entire ZIP and run oldwinai.exe. Includes aria2c.exe. SHA-256 $hash. Unsigned build. Back up existing client folders first. See README and CHANGELOG for compatibility limits."

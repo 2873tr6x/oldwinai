@@ -34,7 +34,7 @@ Implement `IClientSource` under `src/Sources/<Provider>/`. Keep source-specific 
 | Install | Revalidate the approved release, verify the payload before closing processes, restrict writes, and roll back on failure. |
 | Launch | Run only the verified local entry point in its own working directory. |
 
-Current progress values are 0 for resolution, separate Transfer callbacks for aria2 statistics, 70 for extraction, 80 for the commit boundary, 90 for replacement and 100 for completion. Before committing, check cancellation again. Do not run arbitrary user-supplied installers or load DLLs from settings.
+Current progress values are 0 for resolution, separate Transfer callbacks for aria2 statistics, 70 for extraction, 75 for checking files, 80 for the commit boundary, 90 for replacement and 100 for completion. Before committing, check cancellation again. Do not run arbitrary user-supplied installers or load DLLs from settings.
 
 ## Acceptance
 
