@@ -102,13 +102,25 @@ namespace OldWinAI
             {
                 Padding = new Thickness(8),
                 SelectedIndex = config.Proxy,
-                ItemsSource = new[] { T("System|系统代理|系統代理"), T("Custom HTTP|自定义 HTTP|自訂 HTTP"), T("Direct|不使用代理|不使用代理") }
+                ItemsSource = new[] { T("System|系统代理|系統代理"), T("Custom HTTP|自定义 HTTP|自訂 HTTP"), T("Direct|不使用代理|不使用代理"), "SOCKS5", "SOCKS4a" }
             };
             proxy.SelectedIndex = config.Proxy;
             Field(T("Proxy|网络代理|網路代理"), proxy);
-            var address = new TextBox { Padding = new Thickness(6), Text = config.Address, IsEnabled = config.Proxy == 1 };
-            proxy.SelectionChanged += (sender, args) => address.IsEnabled = proxy.SelectedIndex == 1;
-            Field("http://host:port", address);
+            var address = new TextBox { Padding = new Thickness(6), Text = config.Address, Margin = Gap(16) };
+            var proxyLabel = LabelOf("", 14, Muted);
+            proxyLabel.Margin = Gap(5);
+            panel.Children.Add(proxyLabel);
+            panel.Children.Add(address);
+            void ProxyChanged()
+            {
+                var scheme = Settings.Scheme(proxy.SelectedIndex);
+                address.IsEnabled = proxy.SelectedIndex == 1 || proxy.SelectedIndex >= 3;
+                proxyLabel.Text = scheme + "://host:port";
+                if (address.IsEnabled && address.Text.Contains("://"))
+                    address.Text = scheme + address.Text.Substring(address.Text.IndexOf("://", StringComparison.Ordinal));
+            }
+            proxy.SelectionChanged += (_, e) => ProxyChanged();
+            ProxyChanged();
             var connections = new ComboBox { ItemsSource = Enumerable.Range(1, 16), SelectedIndex = config.Connections - 1, Padding = new Thickness(8) };
             Field(T("aria2 connections per client|aria2 下载线程数（每个客户端）|aria2 下載執行緒數（每個用戶端）"), connections);
             var check = new CheckBox { Content = T("Check versions at startup|启动时检查版本|啟動時檢查版本"), IsChecked = config.AutoCheck, Margin = Gap(12) };
@@ -136,7 +148,7 @@ namespace OldWinAI
                         AutoCheck = check.IsChecked == true,
                         Clean = clean.IsChecked == true
                     };
-                    if (next.Proxy != 1) next.Address = "";
+                    if (!next.CustomProxy) next.Address = "";
                     next.Save();
                     Result = next;
                     DialogResult = true;

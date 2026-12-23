@@ -20,7 +20,22 @@ namespace OldWinAI
     {
         internal Settings Options;
         internal Action<Transfer> Changed;
-        internal DownloadClient(HttpMessageHandler handler, Settings options) : base(handler) { Options = options; }
+        readonly SocksBridge bridge;
+        internal DownloadClient(HttpMessageHandler handler, Settings options, SocksBridge bridge) : base(handler)
+        {
+            // Reuse the same job-scoped endpoint for aria2.
+            Options = bridge == null ? options : new Settings
+            {
+                Proxy = 1, Address = bridge.Address.AbsoluteUri, Connections = options.Connections
+            };
+            this.bridge = bridge;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) bridge?.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
 }

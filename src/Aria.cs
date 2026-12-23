@@ -22,6 +22,7 @@ namespace OldWinAI
 
         internal static async Task Download(Uri url, string folder, Settings config, Action<Transfer> changed, CancellationToken token)
         {
+            using (var bridge = config.Proxy >= 3 ? new SocksBridge(config.ProxyUri()) : null)
             using (var binary = File.OpenRead(PathToExe))
             using (var sha = SHA256.Create())
             {
@@ -43,7 +44,7 @@ namespace OldWinAI
                 foreach (var key in new[] { "http_proxy", "https_proxy", "all_proxy", "no_proxy" })
                     start.EnvironmentVariables.Remove(key);
                 Uri proxy = null;
-                if (config.Proxy == 1) proxy = new Uri(config.Address);
+                if (config.CustomProxy) proxy = bridge?.Address ?? config.ProxyUri();
                 else if (config.Proxy == 0) proxy = WebRequest.DefaultWebProxy?.GetProxy(url);
                 if (proxy != null && proxy != url)
                 {
