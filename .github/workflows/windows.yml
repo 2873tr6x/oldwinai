@@ -51,4 +51,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$(cat release-title.txt)" --notes-file release-notes.md
+          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file release-notes.md

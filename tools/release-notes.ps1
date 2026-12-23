@@ -8,7 +8,7 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$' -or $Hash -notmatch '^[a-f0-9]{64}$') {
 $log = Get-Content (Join-Path $PSScriptRoot '../CHANGELOG.md') -Raw -Encoding UTF8
 $sections = @($log -split '(?m)^## ' | Where-Object { $_.StartsWith("$Version · ") })
 if ($sections.Count -ne 1) { throw "Expected one changelog entry for $Version" }
-$heading, $changes = $sections[0].Trim() -split '\r?\n', 2
+$null, $changes = $sections[0].Trim() -split '\r?\n', 2
 if ([string]::IsNullOrWhiteSpace($changes)) { throw 'Missing release details' }
 $base = "https://github.com/2873tr6x/oldwinai/blob/v$Version"
 $asset = "https://github.com/2873tr6x/oldwinai/releases/download/v$Version/oldwinai-win-x64.zip"
@@ -27,4 +27,3 @@ Requires .NET Framework 4.7.2 or later. Extract the complete ZIP and run **oldwi
 "@
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $notes | Set-Content (Join-Path $OutputDirectory 'release-notes.md') -Encoding utf8NoBOM
-"oldwinai v$heading" | Set-Content (Join-Path $OutputDirectory 'release-title.txt') -Encoding utf8NoBOM

@@ -8,3 +8,5 @@
 ## Writing release notes
 
 Start each changelog section with the exact heading format `## 0.4.0 · Short description of the user benefit`. Put upgrade requirements and changes that can affect files first. Explain where to find new controls, then list relevant fixes and remaining limits. The Windows job takes only the matching section, appends download links and the actual ZIP checksum, and fails if the entry is missing or duplicated. The release job publishes the generated text alongside one ZIP.
+
+Use the exact Git tag as the GitHub release title, for example `v0.4.0`. Put feature descriptions and upgrade instructions in the body.
