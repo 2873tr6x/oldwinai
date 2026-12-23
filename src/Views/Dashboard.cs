@@ -44,7 +44,8 @@ namespace OldWinAI
             Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             var brand = LabelOf("  oldwinai", 26);
             brand.FontWeight = FontWeights.Bold;
-            settings = ButtonOf(T("Settings|设置|設定"), () =>
+            var settingsLabel = T("Settings|设置|設定");
+            settings = ButtonOf("", () =>
             {
                 var dialog = new Preferences(config) { Owner = this };
                 if (dialog.ShowDialog() != true) return;
@@ -52,6 +53,15 @@ namespace OldWinAI
                 Build();
                 Refresh();
             });
+            settings.Content = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse("M9.7,2 H14.3 L15,4.6 17,5.7 19.6,5 22,9 20,11 V13 L22,15 19.6,19 17,18.3 15,19.4 14.3,22 H9.7 L9,19.4 7,18.3 4.4,19 2,15 4,13 V11 L2,9 4.4,5 7,5.7 9,4.6 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12 Z"),
+                Stroke = Navy, StrokeThickness = 1.7, StrokeLineJoin = PenLineJoin.Round,
+                Width = 20, Height = 20, Stretch = Stretch.Uniform
+            };
+            settings.Padding = new Thickness(9, 6, 9, 6);
+            settings.ToolTip = settingsLabel;
+            System.Windows.Automation.AutomationProperties.SetName(settings, settingsLabel);
             var all = ButtonOf(T("Check all|全部检查|全部檢查"), () => Refresh(true));
             updateAll = ButtonOf(T("Update all|全部更新|全部更新"), UpdateAll, true);
             updateAll.IsEnabled = false;

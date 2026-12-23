@@ -5,7 +5,7 @@
 - Update all eligible local clients in parallel after one confirmation. Each card keeps its launch choice.
 - Extract verified packages directly into the portable folder. Matching files are overwritten without backups or rollback. Retry an interrupted extraction after fixing the error.
 - Start from the verified entry point and allow closing the window during launch. Download cleanup no longer holds the process open after a digest error.
-- Use Get and Update for portable clients. Find About under Settings.
+- Use Get and Update for portable clients. Open Settings with the gear icon and find About there.
 
 ## 0.2.2
 
