@@ -63,7 +63,11 @@ internal static class Preview
         var config = new Settings { Language = 1, AutoCheck = false };
         Capture(new Dashboard(config), "welcome");
         foreach (var spec in config.Clients) config.Choices.Add(new Choice { Key = spec.Key, Directory = spec.Directory, Enabled = true });
-        Capture(new Preferences(config), "settings");
+        var preferences = new Preferences(config);
+        Capture(preferences, "settings");
+        var about = preferences.AboutDialog();
+        about.Height = 274;
+        Capture(about, "about");
         var gif = new GifBitmapEncoder();
         for (int language = 1; language <= 3; language++)
         {

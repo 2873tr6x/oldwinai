@@ -11,6 +11,16 @@ internal static class Checks
 {
     static async Task Main(string[] args)
     {
+        if (args.Length > 0 && new[] { "--manager-live", "--restart", "--fixture-child", "--restart-test" }.Contains(args[0]))
+        {
+            try
+            {
+                if (args[0] == "--manager-live") await ManagerChecks.Live();
+                else await ManagerChecks.RestartFixture(args);
+            }
+            catch (Exception ex) { Console.WriteLine(ex); Environment.ExitCode = 1; }
+            return;
+        }
         if (args.Contains("--preview")) { try { Preview.Run(); } catch (Exception ex) { Console.WriteLine(ex); Environment.ExitCode = 1; } return; }
         if (args.Contains("--aria-test"))
         {
@@ -116,6 +126,7 @@ internal static class Checks
         Check(Dashboard.Card.Size(1048576) == 1d.ToString("F1") + " MB" &&
             Dashboard.Card.Size(1024) == 1d.ToString("F1") + " KB", "binary sizes with MB and KB labels");
         await InstallChecks.Run(Check);
+        await ManagerChecks.Run(Check);
         Console.WriteLine($"{count} checks passed.");
 
     }

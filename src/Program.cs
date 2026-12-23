@@ -16,8 +16,9 @@ namespace OldWinAI
     internal static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            ManagerUpdate.WaitForExit(args);
             using (var instance = new Mutex(true, @"Local\oldwinai", out var first))
             {
                 if (!first) return;
