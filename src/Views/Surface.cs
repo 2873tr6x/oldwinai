@@ -40,6 +40,8 @@ namespace OldWinAI
                 Margin = new Thickness(6, 0, 0, 0),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
+            if (primary)
+                button.IsEnabledChanged += (_, e) => button.Foreground = (bool)e.NewValue ? White : Muted;
             button.Click += (sender, args) => action();
             return button;
         }

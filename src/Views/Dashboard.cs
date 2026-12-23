@@ -59,7 +59,28 @@ namespace OldWinAI
                 Stroke = Navy, StrokeThickness = 1.7, StrokeLineJoin = PenLineJoin.Round,
                 Width = 20, Height = 20, Stretch = Stretch.Uniform
             };
-            settings.Padding = new Thickness(9, 6, 9, 6);
+            // A transparent hit area keeps the gear aligned with the header actions.
+            settings.Width = 38;
+            settings.Height = 36;
+            var hitArea = new FrameworkElementFactory(typeof(Border));
+            hitArea.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            hitArea.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+            var icon = new FrameworkElementFactory(typeof(ContentPresenter));
+            icon.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            icon.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            hitArea.AppendChild(icon);
+            var template = new ControlTemplate(typeof(Button)) { VisualTree = hitArea };
+            hitArea.Name = "GearSurface";
+            void Highlight(DependencyProperty state, Brush fill)
+            {
+                var trigger = new Trigger { Property = state, Value = true };
+                trigger.Setters.Add(new Setter(Border.BackgroundProperty, fill, "GearSurface"));
+                template.Triggers.Add(trigger);
+            }
+            Highlight(IsMouseOverProperty, Paint("#DFE8F2"));
+            Highlight(IsKeyboardFocusedProperty, Paint("#DFE8F2"));
+            Highlight(Button.IsPressedProperty, Paint("#CAD5E2"));
+            settings.Template = template;
             settings.ToolTip = settingsLabel;
             System.Windows.Automation.AutomationProperties.SetName(settings, settingsLabel);
             var all = ButtonOf(T("Check all|全部检查|全部檢查"), () => Refresh(true));
@@ -289,6 +310,7 @@ namespace OldWinAI
             internal void Render()
             {
                 owner.settings.IsEnabled = !owner.Cards.Any(c => c.Busy);
+                owner.settings.Opacity = owner.settings.IsEnabled ? 1 : 0.45;
                 owner.updateAll.IsEnabled = owner.Cards.Any(c => c.CanUpdate)
                     && !owner.Cards.Any(c => c.Busy && c.remote == null);
                 check.IsEnabled = more.IsEnabled = !Busy;
