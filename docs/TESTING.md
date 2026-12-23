@@ -49,3 +49,9 @@ The net472 Release build and 41 offline checks passed. Fixtures covered digest f
 ## 0.3.1
 
 On 2026-12-23 the 41 offline checks and WPF preview tests passed. The [batch control](../assets/batch.png) appeared for two eligible cards and collapsed for single, missing, current, newer-local, unknown and busy cases.
+
+## 0.4.0 · 2026-12-23
+
+46 offline checks passed including release URL and digest rejection, assembly verification and loopback SOCKS5 and SOCKS4a requests. Checks.exe --restart-test replaced a running fixture and a tool file, started its successor and verified cleanup. Checks.exe --preview passed and rendered About.
+
+Checks.exe --manager-live used the release tools directory beside Checks.exe. It downloaded GitHub v0.3.1 via aria2, checked the digest and extracted the expected assembly in isolation. Repeated with OLDWINAI_TEST_SOCKS5 set to a temporary local SOCKS5 server. Observed the API, GitHub and release-assets hosts. SOCKS4a was tested locally only. The actual WPF upgrade across two published manager versions and real AI client updates remain untested.

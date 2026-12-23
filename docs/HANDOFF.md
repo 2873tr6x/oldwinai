@@ -25,3 +25,7 @@ Direct overwrite has no rollback by design. Keep the incomplete marker until suc
 ## 0.3.1
 
 Update all requires two or more enabled clients and every card must be eligible. The preview checks cover both visibility states.
+
+## 0.4.0
+
+About checks stable GitHub releases on demand and can restart into a newer manager without a separate updater. Keep the ZIP name, numeric tag, digest and restart protocol compatible. Proxy mode 3 selects SOCKS5 and mode 4 selects SOCKS4a. See TESTING.md for the 2026-12-23 isolated restart and download results.

@@ -25,6 +25,12 @@ jobs:
         run: |
           $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path artifacts/oldwinai.exe).Path).Version.ToString(3)
           if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match v$version" }
+      - name: Prepare release notes from the matching changelog entry
+        shell: pwsh
+        run: |
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path artifacts/oldwinai.exe).Path).Version.ToString(3)
+          $hash = (Get-FileHash artifacts/release/oldwinai-win-x64.zip).Hash.ToLowerInvariant()
+          ./tools/release-notes.ps1 -Version $version -Hash $hash -OutputDirectory artifacts/release
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: oldwinai-x64
@@ -45,5 +51,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          hash=$(cut -d " " -f 1 SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "oldwinai $GITHUB_REF_NAME" --notes "Windows x64 · .NET Framework 4.7.2+. Extract the entire ZIP and run oldwinai.exe. Includes aria2c.exe. SHA-256 $hash. Unsigned build. Back up existing client folders first. See README and CHANGELOG for compatibility limits."
+          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$(cat release-title.txt)" --notes-file release-notes.md

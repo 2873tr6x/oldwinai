@@ -35,3 +35,9 @@ Download into a random sibling directory. After SHA-256 verification, read the m
 Cancellation ends before stopping matching processes or writing files. Write a .oldwinai-incomplete marker with the package identity and intended version. Extract directly into the destination, replacing matching files and removing verified obsolete files. There is no backup or rollback. Remove the marker after verifying the executable. A remaining marker blocks launch and allows a same-version retry.
 
 The provider returns the validated local record for immediate launch. The manager does not wait for the client to exit. Download cleanup runs on a background thread and may be interrupted by exit.
+
+## Manager releases and SOCKS
+
+[ManagerUpdate](../src/ManagerUpdate.cs) checks the fixed GitHub releases/latest endpoint. It accepts a stable numeric tag and a matching official asset URL with a SHA-256 digest. User approval starts aria2. The same open file is hashed and unpacked into a private staging directory under the manager. Validate ZIP paths, size, launcher assembly version and presence of aria2. Replace bundled files, rename the running executable and start its replacement. The child waits for the parent before acquiring the session mutex and removes the old image. The digest trusts the release repository. There is no independent code signature. Replacement across multiple files is not atomic.
+
+[SocksBridge](../src/SocksBridge.cs) exposes an ephemeral loopback HTTP proxy to Framework HttpClient and aria2. Each job owns its bridge. It accepts CONNECT for HTTPS and forwards GET and HEAD for HTTP package endpoints. Hostnames are restricted to supported Microsoft and GitHub services. The upstream SOCKS5 or SOCKS4a server resolves names. TLS terminates at the original client and service. Closing the job closes the listener and active connections.

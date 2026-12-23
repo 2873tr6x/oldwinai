@@ -35,7 +35,7 @@ The first listing is specifically **OpenAI.Codex**. A different ChatGPT package 
 
 <img src="assets/welcome.png" width="54%" alt="Client picker"> <img src="assets/settings.png" width="42%" alt="Settings with folder and proxy controls">
 
-System language and proxy are the defaults. Choose English, Simplified Chinese or Traditional Chinese, configure an HTTP proxy or connect directly. Deselecting an app hides its card and keeps its files.
+System language and proxy are the defaults. Choose English, Simplified Chinese or Traditional Chinese, choose HTTP, SOCKS5 or SOCKS4a without credentials, or connect directly. Deselecting an app hides its card and keeps its files.
 </details>
 
 ## Two updates, independent controls
@@ -49,6 +49,12 @@ The arrow points toward the newer version. Bold digits mark changed fields. A ch
 Verification and extraction track bytes. Extraction also tracks files. See **Settings → About** for the manager version and platform.
 
 *WPF views rendered with sample versions and simulated progress.* Each card owns its check, download, progress and cancellation. Start a second job while the first runs. Settings stay locked during active work. Checks alone never change client files.
+
+## Update oldwinai
+
+Open **Settings → About** to check GitHub for the latest stable release. Choose **Update & restart** to download and verify the ZIP. Closing the dialog leaves the current version in place. Use a writable folder and save pending settings first. Versions before 0.4.0 require one manual ZIP upgrade.
+
+![About checking the current manager version](assets/about.png)
 
 ## What happens on disk
 

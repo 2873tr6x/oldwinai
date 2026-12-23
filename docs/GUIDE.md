@@ -8,7 +8,7 @@ Settings stores selection, paths, language, startup checks, cleanup and network 
 
 ## Networking
 
-System proxy is the default. Custom HTTP accepts an address like `http://127.0.0.1:8080` without credentials. Direct bypasses the proxy. This choice affects the manager's catalog, FE3 and downloads, independently of the portable clients. Version checks send product IDs to Microsoft. No analytics are included.
+System proxy is the default. Select HTTP, SOCKS5 or SOCKS4a and enter the full address, for example http://127.0.0.1:8080, socks5://127.0.0.1:1080 or socks4a://127.0.0.1:1080. Custom proxies require no authentication. SOCKS resolves destination names remotely. Save before checking for updates. Direct bypasses the proxy. This choice affects the manager's catalog, FE3, GitHub checks and downloads, independently of the portable clients. Version checks send product IDs to Microsoft. No analytics are included.
 
 | Symptom | Next step |
 | --- | --- |
@@ -32,4 +32,10 @@ Do not update a client that hosts work you cannot interrupt. Save conversations 
 
 Extract the entire ZIP. Keep tools/aria2/aria2c.exe alongside the manager. Restore the original archive if verification fails. No PATH lookup, global installation or RPC service is needed.
 
-Settings controls maximum connections per app from 1 to 16, default 4. Small packages and servers without range support may use fewer. aria2 handles transient retries with up to three attempts. Cancel stops that job before commit. A fresh attempt starts a new workspace. In system mode oldwinai resolves the proxy for the initial URL. Authenticated proxies may require additional configuration.
+Settings controls maximum connections per app from 1 to 16, default 4. Small packages and servers without range support may use fewer. aria2 handles transient retries with up to three attempts. Cancel stops that job before commit. A fresh attempt starts a new workspace. In system mode oldwinai resolves the proxy for the initial URL.
+
+## Manager updates
+
+Version 0.4.0 adds a GitHub check when you open Settings → About. Save pending edits before updating. The check uses saved network preferences. Select Update & restart to fetch the stable x64 ZIP. You can cancel until replacement starts. Manager updates require the original oldwinai.exe filename, bundled aria2 and a writable program directory. Client folders and saved preferences remain separate.
+
+If replacement fails, close the manager and unpack a verified release into a fresh writable folder. Start oldwinai.exe there. GitHub API rate limits can temporarily interrupt checks. Use the GitHub button to open the public release page.
