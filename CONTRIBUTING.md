@@ -8,4 +8,4 @@ Be considerate and focus on reproducible evidence. Contributions are accepted un
 
 ## Commits
 
-Use a short English subject describing one observable change. For behavior changes, explain the previous problem, the new behavior and the tests or remaining limitations in the body. Keep independent changes in separate commits. Add a user-facing changelog entry for release changes.
+Use a short English subject describing one observable change. For behavior changes, explain the previous problem, the new behavior and the tests or remaining limitations in the body. Keep independent changes in separate commits. Add matching English and Simplified Chinese entries for release changes. Follow the [release notes format](docs/RELEASING.md#writing-release-notes).

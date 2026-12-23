@@ -59,3 +59,7 @@ Checks.exe --manager-live used the release tools directory beside Checks.exe. It
 ## 0.4.1
 
 The Windows build passed 46 offline checks and the restart fixture. The generated checksum matched the local ZIP. The release notes linked both files and contained no raw SHA-256 value. Historical verification covered the v0.1.0 EXE and the six original ZIPs through v0.4.0. Each downloaded SHA256SUMS.txt matched the corresponding binary.
+
+## 0.4.2
+
+All nine changelog sections generated bilingual notes. Removing either language heading failed validation. All eight earlier GitHub releases retained their English text, titles, preview flags, asset IDs and digests after the bilingual update. The Windows build passed 46 offline checks and the restart fixture.

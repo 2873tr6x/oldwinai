@@ -33,3 +33,7 @@ About checks stable GitHub releases on demand and can restart into a newer manag
 ## 0.4.1
 
 Publish SHA256SUMS.txt alongside the ZIP. Keep raw checksum values out of release bodies. The original v0.1.0 checksum was verified and six missing checksum files were added to v0.2.0 through v0.4.0 without replacing binaries. The built-in updater still uses the GitHub asset digest.
+
+## 0.4.2
+
+Keep English and Simplified Chinese together in each CHANGELOG.md entry. Follow docs/RELEASING.md for the heading levels used by the release notes generator. All eight earlier release bodies were updated and verified.

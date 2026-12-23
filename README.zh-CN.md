@@ -49,6 +49,6 @@ Expand-Archive ./artifacts/release/oldwinai-win-x64.zip ./artifacts/app -Force
 ./artifacts/app/oldwinai.exe
 ```
 
-[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [更新日志（中英双语）](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
 
 [MIT](LICENSE) · [第三方声明](THIRD_PARTY.md) · [测试记录](docs/TESTING.md)

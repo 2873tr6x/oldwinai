@@ -10,7 +10,7 @@
 
 **An AI client manager for older Windows PCs.** Choose your desktop apps, compare local versions with the Microsoft catalog, and update each app on its own schedule.
 
-[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
+[Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog · 更新日志](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
 
 ![WPF dashboard showing an available update and a first download](assets/dashboard-1.png)
 
