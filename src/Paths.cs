@@ -43,10 +43,18 @@ namespace OldWinAI
             catch (DirectoryNotFoundException) { }
         }
 
-        public static string FileIn(string root, string relative)
+        static string[] Parts(string relative)
         {
             var parts = relative.Replace('/', '\\').Split('\\');
             if (parts.Any(Invalid)) throw new InvalidDataException(relative);
+            return parts;
+        }
+
+        internal static string Normalize(string relative) => string.Join("\\", Parts(relative));
+
+        public static string FileIn(string root, string relative)
+        {
+            var parts = Parts(relative);
             var result = root;
             foreach (var part in parts)
             {

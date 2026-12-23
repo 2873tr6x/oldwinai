@@ -8,11 +8,11 @@
 ![Framework](https://img.shields.io/badge/.NET_Framework-4.7.2-5054aa)
 [![MIT](https://img.shields.io/badge/license-MIT-007561)](LICENSE)
 
-**An AI client manager for older Windows PCs.** Choose your desktop apps, compare installed versions with the Microsoft catalog, and update each app on its own schedule.
+**An AI client manager for older Windows PCs.** Choose your desktop apps, compare local versions with the Microsoft catalog, and update each app on its own schedule.
 
 [Releases](https://github.com/2873tr6x/oldwinai/releases) · [Guide](docs/GUIDE.md) · [Add a client](docs/CLIENTS.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/2873tr6x/oldwinai/issues/new/choose)
 
-![WPF dashboard showing an available update and a first install](assets/dashboard-1.png)
+![WPF dashboard showing an available update and a first download](assets/dashboard-1.png)
 
 > [!IMPORTANT]
 > **For Windows 10 Enterprise LTSC 2019 (1809) x64.** oldwinai extracts the main MSIX or APPX directly, skipping the Windows package installer's minimum-version check. It cannot supply missing Windows APIs, runtimes, registration or services. A successful download does not guarantee the client will launch. [Validation status](docs/TESTING.md)
@@ -21,14 +21,14 @@
 
 1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip). Compare the SHA-256 from Get-FileHash with the release notes. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
 2. Run as a regular user with .NET Framework 4.7.2 or later. Select one or both apps. **Continue** saves the selection. **Settings** lets you pick another writable folder or adopt an existing extracted package.
-3. Choose **Launch after install** or **Install only**, then click **Install** or **Update**. Review the path and version before confirming. Save open work first. An update closes running processes in that client's folder.
+3. Choose **Launch when ready** or **Do not launch**, then click **Get** or **Update**. Use **Update all** to confirm all available updates together. Each client keeps its launch preference. Save work before confirming. Running clients will close and matching files will be overwritten without a backup.
 
 | Client | Microsoft Store | Package | Default folder |
 | --- | --- | --- | --- |
 | ChatGPT (Codex) | [9PLM9XGG6VKS](https://apps.microsoft.com/detail/9plm9xgg6vks) | `OpenAI.Codex` | `C:\ai_client\Codex` |
 | Claude | [9P6K58THS811](https://apps.microsoft.com/detail/9p6k58ths811) | `AnthropicPBC.Claude` | `C:\ai_client\Claude` |
 
-The first listing is specifically **OpenAI.Codex**. A different ChatGPT package cannot be substituted. To adopt an older installation, point Settings at the folder containing its `AppxManifest.xml`. Back it up first.
+The first listing is specifically **OpenAI.Codex**. A different ChatGPT package cannot be substituted. To adopt an existing portable copy, point Settings at the folder containing its `AppxManifest.xml`. Back it up first.
 
 <details>
 <summary>First run and settings</summary>
@@ -46,9 +46,9 @@ All package downloads use bundled aria2. Settings allows 1–16 connections per 
 
 The arrow points toward the newer version. Bold digits mark changed fields. A check means both versions match.
 
-Verification and extraction track bytes. Installation tracks completed files. See **About** for the manager version and platform.
+Verification and extraction track bytes. Extraction also tracks files. See **Settings → About** for the manager version and platform.
 
-*WPF views rendered with sample versions and simulated progress.* Each card owns its check, download, progress and cancellation. Start a second job while the first runs. Settings stay locked during active work. Checks alone never install updates.
+*WPF views rendered with sample versions and simulated progress.* Each card owns its check, download, progress and cancellation. Start a second job while the first runs. Settings stay locked during active work. Checks alone never change client files.
 
 ## What happens on disk
 
@@ -59,12 +59,12 @@ flowchart LR
     B -->|Yes| D[Recheck and download]
     D --> E[Verify SHA-256 and manifest]
     E --> F[Close target client]
-    F --> G[Move files into place]
-    G -->|Failure| H[Attempt rollback]
+    F --> G[Extract directly into client folder]
+    G -->|Failure| H[Mark incomplete for retry]
     G -->|Success| I[Optional launch]
 ```
 
-Only the selected app's package is staged. Updates replace matching paths. Optional cleanup uses the previous block map to retire unchanged files that disappeared upstream. Extra files and modified obsolete files stay in place. See [recovery and limitations](docs/GUIDE.md#recovery).
+**No rollback.** A failed write can leave a partial client. Resolve the error, then choose **Retry**. Optional cleanup uses the previous block map to retire unchanged files that disappeared upstream. Extra files and modified obsolete files stay in place. See [recovery and limitations](docs/GUIDE.md#recovery).
 
 ## Build and contribute
 

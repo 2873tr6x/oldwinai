@@ -25,7 +25,11 @@ namespace OldWinAI
         }
         public static PackageInfo ReadManifest(string root)
         {
-            var doc = XDocument.Load(Paths.FileIn(root, "AppxManifest.xml"));
+            return ParseManifest(XDocument.Load(Paths.FileIn(root, "AppxManifest.xml")));
+        }
+
+        static PackageInfo ParseManifest(XDocument doc)
+        {
             var id = doc.Root.Elements().Single(e => e.Name.LocalName == "Identity");
             var app = doc.Descendants().First(e => e.Name.LocalName == "Application" && e.Attribute("Executable") != null);
             return new PackageInfo((string)id.Attribute("Name"), (string)id.Attribute("Publisher"),
@@ -33,43 +37,51 @@ namespace OldWinAI
                 (string)app.Attribute("Executable"));
         }
 
-        static string Verify(ClientSpec client, PackageInfo info, string root)
+        static string Verify(ClientSpec client, PackageInfo info, string root, HashSet<string> incoming = null)
         {
             var exe = Paths.FileIn(root, info.Executable);
             var source = (StoreSource)client.Source;
             if (info.Identity != source.Identity || info.Architecture != "x64" ||
                 info.Publisher != source.Publisher || !exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
-                !File.Exists(exe)) throw new InvalidDataException(source.Identity + " · AppxManifest.xml");
+                (incoming == null ? !File.Exists(exe) : !incoming.Contains(Paths.Normalize(info.Executable)))) throw new InvalidDataException(source.Identity + " · AppxManifest.xml");
             return exe;
         }
+
+        const string Marker = ".oldwinai-incomplete";
 
         public static PackageInfo Local(ClientSpec client)
         {
             var dir = Paths.Root(client.Directory);
             if (!Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any()) return null;
+            var marker = Paths.FileIn(dir, Marker);
+            if (File.Exists(marker))
+            {
+                var lines = File.ReadAllLines(marker);
+                var source = (StoreSource)client.Source;
+                if (lines.Length != 2 || lines[0] != source.Identity) throw new InvalidDataException(marker);
+                return new PackageInfo(source.Identity, source.Publisher, Version.Parse(lines[1]), "x64", null);
+            }
             var info = ReadManifest(dir);
             Verify(client, info, dir);
             return info;
         }
 
-        public static void Launch(ClientSpec client)
+        public static void Launch(ClientSpec client, PackageInfo info)
         {
-            var exe = Verify(client, Local(client) ?? throw new FileNotFoundException(), client.Directory);
-            Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false });
+            if (info.Incomplete) throw new InvalidDataException(Marker);
+            var exe = Verify(client, info, Paths.Root(client.Directory));
+            Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false })?.Dispose();
         }
 
-        public async Task Install(ClientSpec client, StorePackage package, bool clean,
+        public async Task<Installed> Install(ClientSpec client, StorePackage package, bool clean,
             Action<int> report, CancellationToken token)
         {
             var root = Paths.Root(client.Directory);
             var old = Local(client);
-            if (old != null && old.Version >= package.Version) throw new InvalidOperationException(old.Version.ToString());
+            if (old != null && (old.Version > package.Version || !old.Incomplete && old.Version == package.Version)) throw new InvalidOperationException(old.Version.ToString());
             package = await new MicrosoftStoreClient(http).ResolveDownloadAsync(package, token);
             var work = Path.Combine(Path.GetDirectoryName(root), ".oldwinai-" + Guid.NewGuid().ToString("N"));
-            var stage = Path.Combine(work, "new");
-            var backup = Path.Combine(work, "old");
-            Directory.CreateDirectory(stage);
-            bool preserve = false;
+            Directory.CreateDirectory(work);
             try
             {
                 var network = http as DownloadClient;
@@ -107,26 +119,57 @@ namespace OldWinAI
                     using (var zip = new ZipArchive(archive, ZipArchiveMode.Read))
                     {
                         var entries = zip.Entries.Where(e => !e.FullName.EndsWith("/") && !e.FullName.EndsWith("\\")).ToArray();
+                        var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var entry in entries)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            var relative = Paths.Normalize(entry.FullName);
+                            if (!files.Add(relative) || relative.Equals(Marker, StringComparison.OrdinalIgnoreCase))
+                                throw new InvalidDataException(relative);
+                            if (old != null) Paths.FileIn(root, relative);
+                        }
+                        var manifest = entries.Single(e => e.FullName.Equals("AppxManifest.xml", StringComparison.OrdinalIgnoreCase));
+                        PackageInfo next;
+                        using (var input = manifest.Open()) next = ParseManifest(XDocument.Load(input));
+                        Verify(client, next, root, files);
+                        if (next.Version != package.Version) throw new InvalidDataException("AppxManifest.xml");
+                        var stale = clean && old != null && !old.Incomplete ? Obsolete(root, files.ToArray(), token).ToArray() : Array.Empty<string>();
                         long total = entries.Sum(e => e.Length), written = 0;
+                        if (!Equals(Local(client), old)) throw new InvalidDataException("AppxManifest.xml");
+                        token.ThrowIfCancellationRequested();
+                        report(old == null ? 90 : 80);
+                        token.ThrowIfCancellationRequested();
+                        if (old != null) Stop(root);
+                        if (old != null) report(90);
+                        Directory.CreateDirectory(root);
+                        var marker = Paths.FileIn(root, Marker);
+                        var pending = Path.Combine(work, "pending");
+                        using (var writer = new StreamWriter(new FileStream(pending, FileMode.CreateNew)))
+                        {
+                            writer.WriteLine(next.Identity);
+                            writer.WriteLine(next.Version);
+                        }
+                        if (old?.Incomplete == true) File.Replace(pending, marker, null);
+                        else File.Move(pending, marker);
                         int completed = 0;
                         var chunk = new byte[131072];
                         timer.Restart();
                         Update(Transfer.Phase.Extract, 0, total, 0, entries.Length, force: true);
-                        foreach (var entry in zip.Entries)
+                        foreach (var entry in entries)
                         {
-                            token.ThrowIfCancellationRequested();
-                            var name = entry.FullName.TrimEnd('/', '\\');
-                            var dest = Paths.FileIn(stage, name);
-                            if (entry.FullName.Length != name.Length) continue;
+                            var name = entry.FullName;
+                            var dest = Paths.FileIn(root, name);
+                            // Unlink first so overwriting a hard link cannot truncate another file.
                             Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                            if (File.Exists(dest)) File.Delete(dest);
                             using (var input = entry.Open())
                             {
                                 using (var output = new FileStream(dest, FileMode.CreateNew))
                                 {
                                     int read;
-                                    while ((read = await input.ReadAsync(chunk, 0, chunk.Length, token)) > 0)
+                                    while ((read = input.Read(chunk, 0, chunk.Length)) > 0)
                                     {
-                                        await output.WriteAsync(chunk, 0, read, token);
+                                        output.Write(chunk, 0, read);
                                         written += read;
                                         Update(Transfer.Phase.Extract, written, total, completed, entries.Length, name);
                                     }
@@ -136,60 +179,23 @@ namespace OldWinAI
                             completed++;
                             Update(Transfer.Phase.Extract, written, total, completed, entries.Length, name, completed == entries.Length);
                         }
+                        foreach (var relative in stale) File.Delete(Paths.FileIn(root, relative));
+                        Verify(client, next, root);
+                        File.Delete(marker);
+                        return next;
                     }
                 }
-                report(75);
-                var next = ReadManifest(stage);
-                Verify(client, next, stage);
-                if (next.Version != package.Version || !Equals(Local(client), old)) throw new InvalidDataException("AppxManifest.xml");
-                var files = Directory.GetFiles(stage, "*", SearchOption.AllDirectories)
-                    .Select(f => f.Substring(stage.Length + 1)).ToArray();
-                var stale = clean && old != null ? Obsolete(root, files, token).ToArray() : Array.Empty<string>();
-                token.ThrowIfCancellationRequested();
-                if (old != null) report(80);
-                token.ThrowIfCancellationRequested();
-                if (old != null) Stop(root);
-                report(90);
-                timer.Restart();
-                int processed = 0, operations = stale.Length + files.Length;
-                Update(Transfer.Phase.Install, 0, operations, 0, operations, force: true);
-                var journal = new Stack<Action>();
-                try
-                {
-                    foreach (var relative in stale.Concat(files))
-                    {
-                        var dest = Paths.FileIn(root, relative);
-                        var source = Path.Combine(stage, relative);
-                        if (File.Exists(dest))
-                        {
-                            var saved = Path.Combine(backup, relative);
-                            Directory.CreateDirectory(Path.GetDirectoryName(saved));
-                            File.Move(dest, saved);
-                            journal.Push(() => File.Move(saved, dest));
-                        }
-                        if (File.Exists(source))
-                        {
-                            Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                            File.Move(source, dest);
-                            journal.Push(() => File.Delete(dest));
-                        }
-                        processed++;
-                        Update(Transfer.Phase.Install, processed, operations, processed, operations, relative, processed == operations);
-                    }
-                }
-                catch (Exception failure)
-                {
-                    while (journal.Count != 0)
-                        try { journal.Pop()(); } catch { preserve = true; }
-                    if (preserve) throw new IOException("⚠ " + backup, failure);
-                    throw;
-                }
-                report(100);
             }
             finally
             {
-                // Keep potentially slow antivirus scans/deletion off the UI and the install path.
-                if (!preserve) new Thread(() => { try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }).Start();
+                // Only the download remains. A locked file must never hold the process open.
+                var cleanup = new Thread(() =>
+                {
+                    try { Directory.Delete(work, true); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }) { IsBackground = true, Priority = ThreadPriority.Lowest };
+                cleanup.Start();
             }
         }
 

@@ -14,6 +14,7 @@ namespace OldWinAI
         public string Publisher { get; }
         public string Architecture { get; }
         public string Executable { get; }
+        public override bool Incomplete => Executable == null;
         public PackageInfo(string Identity, string Publisher, Version Version, string Architecture, string Executable) : base(Version)
         {
             this.Identity = Identity;
@@ -57,9 +58,9 @@ namespace OldWinAI
         public Installed Local(ClientSpec client) => UpdateService.Local(client);
         public async Task<ReleaseInfo> Check(HttpClient http, ClientSpec client, CancellationToken token) =>
             await new MicrosoftStoreClient(http).CheckAsync(client, token);
-        public Task Install(HttpClient http, ClientSpec client, ReleaseInfo release, bool clean, Action<int> progress, CancellationToken token) =>
+        public Task<Installed> Install(HttpClient http, ClientSpec client, ReleaseInfo release, bool clean, Action<int> progress, CancellationToken token) =>
             new UpdateService(http).Install(client, (StorePackage)release, clean, progress, token);
-        public void Launch(ClientSpec client) => UpdateService.Launch(client);
+        public void Launch(ClientSpec client, Installed local) => UpdateService.Launch(client, (PackageInfo)local);
     }
 
 }

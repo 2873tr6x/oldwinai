@@ -19,7 +19,8 @@ namespace OldWinAI
     internal sealed class Dashboard : Surface
     {
         internal readonly List<Card> Cards = new List<Card>();
-        Button settings = null;
+        Button settings;
+        internal Button updateAll;
         public Dashboard(Settings options) : base(options)
         {
             Title = "oldwinai";
@@ -28,42 +29,12 @@ namespace OldWinAI
             Loaded += (sender, args) => Refresh();
             Closing += (_, e) =>
             {
-                if (Cards.Any(c => c.Busy))
+                if (Cards.Any(c => c.BlocksClose))
                 {
                     e.Cancel = true;
                     MessageBox.Show(this, T("Wait for active tasks or cancel them first.|请等待任务完成或先取消任务。|請等待工作完成或先取消工作。"), Title);
                 }
             };
-        }
-
-        void ShowAbout()
-        {
-            var dialog = new Window
-            {
-                Owner = this, Icon = Icon, Title = T("About oldwinai|关于 oldwinai|關於 oldwinai"),
-                WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Paper,
-                ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.WidthAndHeight,
-                FontFamily = FontFamily, FontSize = 14, ShowInTaskbar = false
-            };
-            var panel = new StackPanel { Margin = new Thickness(26) };
-            var name = LabelOf("  oldwinai", 24);
-            name.FontWeight = FontWeights.Bold;
-            panel.Children.Add(Row(new Image { Source = Icon, Width = 40, Height = 40 }, name));
-            var version = LabelOf("v" + typeof(Dashboard).Assembly.GetName().Version.ToString(3) + "    /    Windows x64");
-            version.Margin = new Thickness(0, 14, 0, 6);
-            panel.Children.Add(version);
-            panel.Children.Add(LabelOf(".NET Framework 4.7.2   ·   MIT", 13, Muted));
-            var close = ButtonOf(T("Close|关闭|關閉"), dialog.Close, true);
-            close.IsCancel = true;
-            var actions = Row(ButtonOf("GitHub", () =>
-            {
-                try { Process.Start("https://github.com/2873tr6x/oldwinai"); }
-                catch (System.ComponentModel.Win32Exception ex) { MessageBox.Show(dialog, ex.Message, "GitHub"); }
-            }), close);
-            actions.Margin = new Thickness(0, 22, 0, 0);
-            panel.Children.Add(actions);
-            dialog.Content = panel;
-            dialog.ShowDialog();
         }
 
         void Build()
@@ -82,9 +53,11 @@ namespace OldWinAI
                 Refresh();
             });
             var all = ButtonOf(T("Check all|全部检查|全部檢查"), () => Refresh(true));
-            if (config.FirstRun) all.Visibility = Visibility.Collapsed;
+            updateAll = ButtonOf(T("Update all|全部更新|全部更新"), UpdateAll, true);
+            updateAll.IsEnabled = false;
+            if (config.FirstRun) all.Visibility = updateAll.Visibility = Visibility.Collapsed;
             var title = Line(Row(new Image { Source = Icon, Width = 40, Height = 40 }, brand),
-                Row(all, settings, ButtonOf(T("About|关于|關於"), ShowAbout)));
+                Row(all, updateAll, settings));
             title.Margin = Gap(22);
             panel.Children.Add(title);
             if (config.FirstRun)
@@ -138,6 +111,21 @@ namespace OldWinAI
             foreach (var card in Cards.Where(c => !c.Busy)) card.Check(manual || config.AutoCheck);
         }
 
+        void UpdateAll()
+        {
+            var targets = Cards.Where(c => c.CanUpdate).ToArray();
+            if (targets.Length > 0) Confirm(targets);
+        }
+
+        void Confirm(params Card[] cards)
+        {
+            var prompt = string.Join("\n\n", cards.Select(c => c.Summary));
+            if (cards.Any(c => c.local != null))
+                prompt += "\n\n" + T("Save your work. Running clients will close. Matching files will be overwritten without a backup.|请先保存工作。将关闭对应客户端并覆盖同名文件，不保留备份。|請先儲存工作。將關閉對應用戶端並覆蓋同名檔案，不保留備份。");
+            if (MessageBox.Show(this, prompt, "oldwinai", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+            foreach (var card in cards) card.StartUpdate();
+        }
+
         internal sealed class Card
         {
             readonly Dashboard owner;
@@ -151,6 +139,10 @@ namespace OldWinAI
             internal readonly Border View;
             internal CancellationTokenSource job;
             internal bool Busy => job != null;
+            bool launching;
+            internal bool BlocksClose => Busy && !launching;
+            internal bool CanUpdate => !Busy && local != null && !local.Incomplete && remote != null && remote.Version > local.Version;
+            internal string Summary => $"{apply.Content} {spec.Name} {remote.Version}?\n{spec.Directory}\n{mode.SelectedItem}";
             internal Installed local;
             internal ReleaseInfo remote;
             string T(string text) => owner.T(text);
@@ -161,12 +153,12 @@ namespace OldWinAI
                 spec = client;
                 var name = Brand(spec);
                 check = ButtonOf(T("Check|检查|檢查"), () => Check(true));
-                launch = ButtonOf(T("Launch|启动|啟動"), () => Open(() => spec.Source.Launch(spec)));
+                launch = ButtonOf(T("Launch|启动|啟動"), () => Run((http, token) => Launch(true)));
                 more = ButtonOf("···", Menu);
                 apply = ButtonOf("", Apply, true);
                 mode = new ComboBox
                 {
-                    ItemsSource = new[] { T("Launch after install|完成后启动|完成後啟動"), T("Install only|完成后不启动|完成後不啟動") },
+                    ItemsSource = new[] { T("Launch when ready|完成后启动|完成後啟動"), T("Do not launch|完成后不启动|完成後不啟動") },
                     SelectedIndex = 0,
                     Padding = new Thickness(8),
                     VerticalContentAlignment = VerticalAlignment.Center,
@@ -211,7 +203,7 @@ namespace OldWinAI
 
             void Error(Exception ex)
             {
-                status.Text = T("Failed|失败|失敗") + " · " + ex.Message;
+                status.Text = (local?.Incomplete == true ? T("Incomplete|解压未完成|解壓縮未完成") : T("Failed|失败|失敗")) + " · " + ex.Message;
                 status.Foreground = Brushes.Firebrick;
             }
 
@@ -231,7 +223,7 @@ namespace OldWinAI
                 number.Margin = new Thickness(10, 0, 0, 0);
                 number.FontFamily = new FontFamily("Consolas");
                 if (value == null)
-                    number.Text = latest ? "—" : (remote == null ? "—" : T("Not installed|未安装|未安裝"));
+                    number.Text = "—";
                 else
                 {
                     var parts = value.ToString().Split('.');
@@ -261,7 +253,7 @@ namespace OldWinAI
             void CompareVersions()
             {
                 versions.Children.Clear();
-                var here = local?.Version;
+                var here = local?.Incomplete == true ? null : local?.Version;
                 var there = remote?.Version;
                 bool newer = there != null && (here == null || there > here);
                 bool ahead = here != null && there != null && here > there;
@@ -287,10 +279,12 @@ namespace OldWinAI
             internal void Render()
             {
                 owner.settings.IsEnabled = !owner.Cards.Any(c => c.Busy);
+                owner.updateAll.IsEnabled = owner.Cards.Any(c => c.CanUpdate)
+                    && !owner.Cards.Any(c => c.Busy && c.remote == null);
                 check.IsEnabled = more.IsEnabled = !Busy;
-                launch.IsEnabled = !Busy && local != null;
-                apply.Content = Busy ? T("Cancel|取消|取消") : local == null ? T("Install|安装|安裝") : T("Update|更新|更新");
-                mode.IsEnabled = !Busy && remote != null && (local == null || remote.Version > local.Version);
+                launch.IsEnabled = !Busy && local != null && !local.Incomplete;
+                apply.Content = Busy ? T("Cancel|取消|取消") : local?.Incomplete == true ? T("Retry|重试|重試") : local == null ? T("Get|获取|取得") : T("Update|更新|更新");
+                mode.IsEnabled = CanUpdate || !Busy && remote != null && (local == null || local.Incomplete && remote.Version >= local.Version);
                 apply.IsEnabled = Busy || mode.IsEnabled;
                 CompareVersions();
                 progress.Visibility = Busy ? Visibility.Visible : Visibility.Collapsed;
@@ -306,7 +300,7 @@ namespace OldWinAI
                     local = await Task.Run(() => spec.Source.Local(spec));
                     Render();
                     if (online) remote = await Task.Run(() => spec.Source.Check(http, spec, token));
-                    status.Text = !online ? "" : local == null ? T("Available|可安装|可安裝") :
+                    status.Text = local?.Incomplete == true ? T("Incomplete|解压未完成|解壓縮未完成") : !online ? "" : local == null ? T("Available|可获取|可取得") :
                         local.Version < remote.Version ? T("Update available|有新版本|有新版本") :
                         local.Version > remote.Version ? T("Newer locally|本机版本更高|本機版本較新") : T("Up to date|已是最新|已是最新");
                 });
@@ -315,23 +309,58 @@ namespace OldWinAI
             void Apply()
             {
                 if (job != null) { var current = job; _ = Task.Run(() => { try { current.Cancel(); } catch (ObjectDisposedException) { } }); return; }
-                if (remote == null) return;
+                if (mode.IsEnabled) owner.Confirm(this);
+            }
+
+            async Task Launch(bool refresh = false)
+            {
+                status.Text = T("Launching…|正在启动…|正在啟動…");
+                launching = true;
+                apply.IsEnabled = false;
+                progress.Visibility = detail.Visibility = Visibility.Collapsed;
+                try
+                {
+                    var current = local;
+                    await Task.Run(() =>
+                    {
+                        if (refresh && !Equals(spec.Source.Local(spec), current))
+                            throw new IOException(T("Version changed. Check again.|版本已变化，请重新检查。|版本已變更，請重新檢查。"));
+                        spec.Source.Launch(spec, current);
+                    });
+                    status.Text = T("Launch requested|已请求启动|已要求啟動");
+                }
+                catch (Exception ex)
+                {
+                    Error(new IOException(T("Launch|启动|啟動") + " · " + ex.Message));
+                }
+                finally { launching = false; }
+            }
+
+            internal void StartUpdate()
+            {
+                if (!mode.IsEnabled) return;
                 var target = remote;
                 bool restart = mode.SelectedIndex == 0;
-                var prompt = $"{apply.Content} {spec.Name} {target.Version}?\n\n{spec.Directory}\n{mode.SelectedItem}";
-                if (local != null) prompt += "\n\n" + T("Running client processes will close. Save your work.|将结束客户端进程，请先保存工作。|將結束用戶端程序，請先儲存工作。");
-                if (MessageBox.Show(owner, prompt, "oldwinai", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
                 Run(async (http, token) =>
                 {
                     remote = await Task.Run(() => spec.Source.Check(http, spec, token));
                     if (!Equals(remote, target) || !Equals(await Task.Run(() => spec.Source.Local(spec)), local))
                         throw new IOException(T("Version changed. Check again.|版本已变化，请重新检查。|版本已變更，請重新檢查。"));
                     ShowProgress(0);
-                    await Task.Run(() => spec.Source.Install(http, spec, target, owner.config.Clean,
-                        n => owner.Dispatcher.Invoke(() => ShowProgress(n)), token));
-                    local = await Task.Run(() => spec.Source.Local(spec));
-                    status.Text = T("Installed|已安装|已安裝");
-                    if (restart) await Task.Run(() => spec.Source.Launch(spec));
+                    bool writing = false;
+                    try
+                    {
+                        local = await Task.Run(() => spec.Source.Install(http, spec, target, owner.config.Clean,
+                            n => { writing |= n == 90; owner.Dispatcher.Invoke(() => ShowProgress(n)); }, token));
+                    }
+                    catch when (writing)
+                    {
+                        local = null;
+                        local = await Task.Run(() => spec.Source.Local(spec));
+                        throw;
+                    }
+                    if (restart) await Launch();
+                    else status.Text = T("Ready|已就绪|已就緒");
                 });
             }
 
@@ -342,10 +371,9 @@ namespace OldWinAI
                 progress.Value = percent;
                 if (data.Stage != Transfer.Phase.Download)
                 {
-                    bool install = data.Stage == Transfer.Phase.Install;
                     bool verify = data.Stage == Transfer.Phase.Verify;
                     var phase = verify ? T("Verifying SHA-256|校验 SHA-256|驗證 SHA-256") :
-                        install ? T("Installing|正在安装|正在安裝") : T("Extracting|正在解压|正在解壓縮");
+                        T("Extracting|正在解压|正在解壓縮");
                     status.Text = $"{phase}  {percent:F1}%";
                     string count = $"{data.Files:N0} / {data.FileCount:N0}" + T(" files| 个文件| 個檔案");
                     string volume = $"{Size(data.Bytes)} / {Size(data.Total)}";
@@ -353,7 +381,7 @@ namespace OldWinAI
                     detail.Margin = new Thickness(0, 8, 0, 0);
                     detail.TextWrapping = TextWrapping.NoWrap;
                     detail.TextTrimming = TextTrimming.CharacterEllipsis;
-                    detail.Text = (install ? count : verify ? volume : volume + "    ·    " + count)
+                    detail.Text = (verify ? volume : volume + "    ·    " + count)
                         + "    ·    " + T("Elapsed |已用 |已用 ") + Duration(data.Elapsed.TotalSeconds)
                         + (string.IsNullOrEmpty(data.Name) ? "" : "    ·    " + data.Name);
                     return;
@@ -375,17 +403,15 @@ namespace OldWinAI
             internal void ShowProgress(int n)
             {
                 detail.Visibility = Visibility.Collapsed;
-                progress.IsIndeterminate = n != 100;
-                progress.Value = n == 100 ? 100 : 0;
+                progress.IsIndeterminate = true;
+                progress.Value = 0;
                 if (n >= 80) apply.IsEnabled = false;
                 switch (n)
                 {
                     case 0: status.Text = T("Resolving package…|正在解析包…|正在解析套件…"); break;
-                    case 70: status.Text = T("Extracting…|正在解压…|正在解壓縮…"); break;
-                    case 75: status.Text = T("Checking files…|正在检查文件…|正在檢查檔案…"); break;
+                    case 70: status.Text = T("Checking files…|正在检查文件…|正在檢查檔案…"); break;
                     case 80: status.Text = T("Closing client…|正在关闭客户端…|正在關閉用戶端…"); break;
-                    case 90: status.Text = T("Installing…|正在安装…|正在安裝…"); break;
-                    case 100: status.Text = T("Installed|已安装|已安裝"); break;
+                    case 90: status.Text = T("Extracting…|正在解压…|正在解壓縮…"); break;
                 }
             }
 
@@ -408,7 +434,8 @@ namespace OldWinAI
                     }
                     catch (Exception ex)
                     {
-                        if (source.IsCancellationRequested) status.Text = T("Canceled|已取消|已取消");
+                        if (ex is InvalidDataException && ex.Message == "SHA-256") Error(new InvalidDataException(T("SHA-256 mismatch|SHA-256 不匹配|SHA-256 不符")));
+                        else if (source.IsCancellationRequested) status.Text = T("Canceled|已取消|已取消");
                         else if (ex is OperationCanceledException) Error(new TimeoutException(T("Timed out|请求超时|請求逾時")));
                         else Error(ex);
                     }

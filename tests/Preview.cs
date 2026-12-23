@@ -49,16 +49,17 @@ internal static class Preview
         return BitmapFrame.Create(output, null, meta, null);
     }
 
-    static Transfer Example(bool install) => new Transfer {
-        Stage = install ? Transfer.Phase.Install : Transfer.Phase.Extract,
-        Bytes = install ? 736 : 784000000, Total = install ? 950 : 1260000000,
-        Files = install ? 736 : 315, FileCount = install ? 950 : 821,
-        Name = install ? "icudtl.dat" : "app.asar", Elapsed = TimeSpan.FromSeconds(install ? 3 : 12)
+    static Transfer Example(bool extract) => new Transfer {
+        Stage = extract ? Transfer.Phase.Extract : Transfer.Phase.Verify,
+        Bytes = extract ? 784000000 : 534000000, Total = extract ? 1260000000 : 940000000,
+        Files = extract ? 315 : 0, FileCount = extract ? 821 : 0,
+        Name = extract ? "app.asar" : null, Elapsed = TimeSpan.FromSeconds(extract ? 12 : 3)
     };
 
     static void Draw()
     {
-        var app = new Application();
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        DashboardChecks.Run();
         var config = new Settings { Language = 1, AutoCheck = false };
         Capture(new Dashboard(config), "welcome");
         foreach (var spec in config.Clients) config.Choices.Add(new Choice { Key = spec.Key, Directory = spec.Directory, Enabled = true });
@@ -75,8 +76,9 @@ internal static class Preview
                 if (i == 1) card.local = new Installed(new Version("26.1027.6604.0"));
                 card.remote = new StorePackage("", new Version(i == 1 ? "26.1215.9514.0" : "19.39161.7.0"), null);
                 card.Render();
-                card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可安装", "可安裝" })[language - 1];
+                card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可获取", "可取得" })[language - 1];
             }
+            if (!window.Cards[0].CanUpdate || window.Cards[1].CanUpdate) throw new Exception("Update all selection");
             var frame = Capture(window, "dashboard-" + language);
             if (language == 2)
                 {

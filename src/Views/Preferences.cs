@@ -18,6 +18,36 @@ namespace OldWinAI
 
     internal sealed class Preferences : Surface
     {
+        void ShowAbout()
+        {
+            var dialog = new Window
+            {
+                Owner = this, Icon = Icon, Title = T("About oldwinai|关于 oldwinai|關於 oldwinai"),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Paper,
+                ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.WidthAndHeight,
+                FontFamily = FontFamily, FontSize = 14, ShowInTaskbar = false
+            };
+            var panel = new StackPanel { Margin = new Thickness(26) };
+            var name = LabelOf("  oldwinai", 24);
+            name.FontWeight = FontWeights.Bold;
+            panel.Children.Add(Row(new Image { Source = Icon, Width = 40, Height = 40 }, name));
+            var version = LabelOf("v" + typeof(Preferences).Assembly.GetName().Version.ToString(3) + "    /    Windows x64");
+            version.Margin = new Thickness(0, 14, 0, 6);
+            panel.Children.Add(version);
+            panel.Children.Add(LabelOf(".NET Framework 4.7.2   ·   MIT", 13, Muted));
+            var close = ButtonOf(T("Close|关闭|關閉"), dialog.Close, true);
+            close.IsCancel = true;
+            var actions = Row(ButtonOf("GitHub", () =>
+            {
+                try { Process.Start("https://github.com/2873tr6x/oldwinai"); }
+                catch (System.ComponentModel.Win32Exception ex) { MessageBox.Show(dialog, ex.Message, "GitHub"); }
+            }), close);
+            actions.Margin = new Thickness(0, 22, 0, 0);
+            panel.Children.Add(actions);
+            dialog.Content = panel;
+            dialog.ShowDialog();
+        }
+
         public Settings Result;
         public Preferences(Settings settings) : base(settings)
         {
@@ -114,7 +144,10 @@ namespace OldWinAI
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, T("Check settings|请检查设置|請檢查設定")); }
             }, true));
             actions.HorizontalAlignment = HorizontalAlignment.Right;
-            panel.Children.Add(actions);
+            var about = ButtonOf(T("About|关于|關於"), ShowAbout);
+            about.Margin = new Thickness(0);
+            about.HorizontalAlignment = HorizontalAlignment.Left;
+            panel.Children.Add(Line(about, actions));
         }
     }
 

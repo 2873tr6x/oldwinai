@@ -10,7 +10,7 @@ namespace OldWinAI
         public int Connections;
 
         public TimeSpan Elapsed;
-        internal enum Phase { Download, Verify, Extract, Install }
+        internal enum Phase { Download, Verify, Extract }
         internal Phase Stage;
         internal int Files, FileCount;
         internal string Name;

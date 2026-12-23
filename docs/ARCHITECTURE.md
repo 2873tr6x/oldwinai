@@ -16,7 +16,7 @@ flowchart TB
 ## Boundaries
 
 - [Catalog](../src/Catalog.cs) registers [modules](../src/Clients) in display order, rejecting duplicate keys, missing icons and non-HTTPS product pages. [Settings](../src/Core.cs) binds paths and visibility by key. It saves XML via a temporary file and replace operation.
-- [Dashboard](../src/Views/Dashboard.cs) gives each card an independent cancellation source and HTTP client. All disk and network operations for installation run on a worker. WPF receives phase changes and bounded progress updates. A session mutex prevents duplicate manager windows. Active work blocks settings changes and closing the window.
+- [Dashboard](../src/Views/Dashboard.cs) gives each card an independent cancellation source and HTTP client. All disk and network operations for updates run on a worker. WPF receives phase changes and bounded progress updates. A session mutex prevents duplicate manager windows. Update all snapshots eligible local cards for a single confirmation, then runs their independent jobs. Launch requests keep the card busy but allow the window to close.
 - [Paths](../src/Paths.cs) rejects overlapping roots, traversal, device names, streams and reparse points. Use private local directories. Path checks cannot protect against a hostile concurrent writer.
 - [Microsoft Store](../src/Sources/MicrosoftStore) contains the provider, parser and transaction. [Extension guide](CLIENTS.md).
 
@@ -28,8 +28,10 @@ FE3 runs GetCookie, up to eight SyncUpdates rounds, then GetExtendedUpdateInfo2.
 
 Only delivery.mp.microsoft.com and its subdomains are accepted. Metadata redirects are disabled. aria2 handles CDN redirects. Some Microsoft CDN links use HTTP. Pass the approved URL via stdin to the fingerprint-checked tools/aria2/aria2c.exe process. Read numeric summaries from redirected output. After successful exit, open the payload exclusively and check its SHA-256 against the HTTPS catalog before extraction. This is separate from Authenticode verification, which is not implemented.
 
-## Transaction
+## Direct extraction
 
-Stage beside the target in a random `.oldwinai-*` folder. Inspect identity, publisher, architecture, version and executable. Re-read the destination. Compare missing incoming paths with the old AppxBlockMap and its SHA-256 hashes over 64 KiB blocks. A missing map disables pruning. Untracked files, modified obsolete files and empty directories may remain.
+Download into a random sibling directory. After SHA-256 verification, read the manifest inside the archive, verify identity, publisher, architecture, version and entry point, reject duplicate paths, and recheck the destination. Compare obsolete files with the previous AppxBlockMap using 64 KiB SHA-256 blocks. Missing maps and incomplete clients disable pruning.
 
-After the cancellation boundary, identify processes by full executable path, stop only matches, and retry if necessary. Inaccessible processes can be missed. Move replaced files and approved obsolete files into `old`, then move staged files into place. Replay inverse operations in reverse order on failure. Preserve the workspace if restoration fails. A background cleanup thread removes other workspaces and may outlive the window. There is no durable crash journal or whole-directory atomic swap.
+Cancellation ends before stopping matching processes or writing files. Write a .oldwinai-incomplete marker with the package identity and intended version. Extract directly into the destination, replacing matching files and removing verified obsolete files. There is no backup or rollback. Remove the marker after verifying the executable. A remaining marker blocks launch and allows a same-version retry.
+
+The provider returns the validated local record for immediate launch. The manager does not wait for the client to exit. Download cleanup runs on a background thread and may be interrupted by exit.

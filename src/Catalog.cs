@@ -50,6 +50,7 @@ namespace OldWinAI
     public class Installed
     {
         public Version Version { get; }
+        public virtual bool Incomplete => false;
         public Installed(Version Version)
         {
             this.Version = Version;
@@ -69,8 +70,8 @@ namespace OldWinAI
         string ProductPage { get; }
         Installed Local(ClientSpec client);
         Task<ReleaseInfo> Check(HttpClient http, ClientSpec client, CancellationToken token);
-        Task Install(HttpClient http, ClientSpec client, ReleaseInfo release, bool clean, Action<int> progress, CancellationToken token);
-        void Launch(ClientSpec client);
+        Task<Installed> Install(HttpClient http, ClientSpec client, ReleaseInfo release, bool clean, Action<int> progress, CancellationToken token);
+        void Launch(ClientSpec client, Installed local);
     }
 
     public class Choice

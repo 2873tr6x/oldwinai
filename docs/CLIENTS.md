@@ -1,6 +1,6 @@
 # Add a client
 
-Each client owns its metadata and icon. Each source owns its protocol and installation rules. The dashboard and settings views enumerate the registry. A new client does not require a new card class, language branch or settings field.
+Each client owns its metadata and icon. Each source owns its protocol and extraction rules. The dashboard and settings views enumerate the registry. A new client does not require a new card class, language branch or settings field.
 
 ## Reuse the Microsoft Store source
 
@@ -31,11 +31,11 @@ Implement `IClientSource` under `src/Sources/<Provider>/`. Keep source-specific 
 | ProductPage | Trusted HTTPS product page |
 | Local | Return null for an empty or missing destination. Reject incompatible nonempty folders. |
 | Check | Read metadata only, using the supplied proxy-aware HTTP client and cancellation token. |
-| Install | Revalidate the approved release, verify the payload before closing processes, restrict writes, and roll back on failure. |
+| Install | Revalidate the approved release, verify the payload before closing processes, restrict writes and return the verified local record. Set Incomplete on partial copies so the UI offers retry. |
 | Launch | Run only the verified local entry point in its own working directory. |
 
-Current progress values are 0 for resolution, separate Transfer callbacks for aria2 statistics, 70 for extraction, 75 for checking files, 80 for the commit boundary, 90 for replacement and 100 for completion. Before committing, check cancellation again. Do not run arbitrary user-supplied installers or load DLLs from settings.
+Report 0 for resolution, 70 for preflight, 80 for closing a running client and 90 before direct writes. Transfer events carry byte and file progress. Check cancellation before committing. A successful return hands the local record to the optional launch step.
 
 ## Acceptance
 
-Add provider fixtures for positive and negative paths. Run the [offline suite](TESTING.md), test the third card beside an active job, reorder modules and reload settings. Verify every language and a first-time install in an isolated account. Record the Windows build, package version and launch result separately. Update all three READMEs, attribution and the changelog.
+Add provider fixtures for positive and negative paths. Run the [offline suite](TESTING.md), test the third card beside an active job, reorder modules and reload settings. Verify every language and a first download in an isolated account. Record the Windows build, package version and launch result separately. Update all three READMEs, attribution and the changelog.

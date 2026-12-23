@@ -27,8 +27,8 @@ These versions are observations. Neither live package was fully downloaded, inst
 
 - Test a clean 1809 x64 VM with only Framework 4.7.2, standard account, 100% and 150% scaling. Select one client, reopen, add another and change languages.
 - Exercise actual traffic through each proxy mode. Confirm a failed check never offers a fabricated version.
-- Use disposable client folders. Verify full download, identity, executable, process termination, relaunch and install-only mode. Time staging, commit and cleanup separately for large files.
-- Test low disk space, denied writes, locked files, junctions, rollback failure and recovery after interruption. Preserve evidence without signed URLs or personal paths.
+- Use disposable client folders. Verify full download, identity, executable, process termination, relaunch and Do not launch mode. Time verification, extraction, launch and cleanup separately for large files.
+- Test low disk space, denied writes, locked files, junctions, retry and recovery after interruption. Preserve evidence without signed URLs or personal paths.
 
 ## 0.2.0 preview
 
@@ -41,3 +41,7 @@ These versions are observations. Neither live package was fully downloaded, inst
 ## 0.2.2
 
 WPF transfer and installation previews were checked at the new 664-unit default width. Both jobs fit. The zlib 1.3 upstream GitHub archive matched the existing digest.
+
+## 0.3.0 · 2026-12-23
+
+The net472 Release build and 41 offline checks passed. Fixtures covered digest failure before writes, parallel jobs, partial overwrite after a collision and same-version retry. Checks.exe --preview rendered all three languages and ran a WPF test with two simulated sources. The failed SHA-256 card became retryable and the window closed while the other launch was still pending. No live client was replaced or launched. Real startup latency and antivirus effects remain unmeasured.

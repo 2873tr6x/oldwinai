@@ -110,7 +110,7 @@ internal sealed class InstallChecks
                         check(!active.IsCompleted && UpdateService.Local(b)?.Version.Major == 1, "B installs while A is paused");
                         server.Resume.SetResult(true);
                         await active;
-                        foreach (var phase in new[] { Transfer.Phase.Verify, Transfer.Phase.Extract, Transfer.Phase.Install })
+                        foreach (var phase in new[] { Transfer.Phase.Verify, Transfer.Phase.Extract })
                         {
                             var steps = events.Where(x => x.Stage == phase).ToList();
                             var end = steps.Last();
@@ -123,6 +123,7 @@ internal sealed class InstallChecks
                         await Reject(server.Payload(b, 2), "wrong identity");
                         var next = server.Payload(a, 2);
                         await Reject(new StorePackage("bad", next.Version, next.Url, Digest(Array.Empty<byte>())), "wrong digest");
+                        check(UpdateService.Local(a).Version.Major == 1 && !UpdateService.Local(a).Incomplete, "digest failure leaves target untouched");
                         using (var cancel = new CancellationTokenSource())
                         {
                             try { await installer.Install(a, next, true, n => { if (n == 70) cancel.Cancel(); }, cancel.Token); }
@@ -134,7 +135,11 @@ internal sealed class InstallChecks
                             await Reject(server.Payload(a, 1), "no downgrade");
                             File.WriteAllText(Path.Combine(path, "app/conflict"), "keep");
                             await Reject(server.Payload(a, 3), "file/directory collision");
-                            check(UpdateService.Local(a)?.Version.Major == 2 && File.ReadAllText(Path.Combine(path, "app/test.exe")) == "2", "rollback");
+                            check(UpdateService.Local(a).Incomplete && File.ReadAllText(Path.Combine(path, "app/test.exe")) == "3", "direct overwrite marks partial output without rollback");
+                            File.Delete(Path.Combine(path, "app/conflict"));
+                            var repaired = await installer.Install(a, server.Payload(a, 3), true, _ => { }, default);
+                            check(!repaired.Incomplete && repaired.Equals(UpdateService.Local(a)) &&
+                                File.Exists(Path.Combine(path, "app/conflict/test")), "retry interrupted version");
                             check(Settings.Detect("zh-HK") == 3 && Settings.Detect("zh-CN") == 2 && Settings.Detect("de-DE") == 1, "language selection");
                             check(Paths.Overlap(path, Path.Combine(path, "child")) && !Paths.Overlap(path, b.Directory), "folder overlap");
                         }

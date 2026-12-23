@@ -2,7 +2,7 @@
 
 Read the [README](../README.md), [architecture](ARCHITECTURE.md), [extension guide](CLIENTS.md) and [validation record](TESTING.md). The manager targets net472 WPF x64 and has two registered modules. Build and test with `./build.ps1`. Follow [release steps](RELEASING.md) for tags.
 
-Priorities are full installs on a disposable 1809 machine, proxy traffic validation and large-package timing. Do not test by terminating the client hosting a development session. Preserve explicit confirmation, separate per-client tasks, publisher checks, rollback and conservative cleanup. The display name ChatGPT (Codex) is pinned to OpenAI.Codex.
+Priorities are full installs on a disposable 1809 machine, proxy traffic validation and large-package timing. Do not test by terminating the client hosting a development session. Preserve explicit confirmation, separate per-client tasks, publisher checks, direct extraction and conservative cleanup. The display name ChatGPT (Codex) is pinned to OpenAI.Codex.
 
 Record new evidence with date and boundaries. Never commit captured SOAP cookies, temporary URLs, local settings, real client data or build outputs.
 
@@ -17,3 +17,7 @@ The About dialog holds version and platform details. The dashboard displays stag
 ## 0.2.2
 
 Version tiles use centered rows with downscaling for long versions. The zlib source now comes from the upstream GitHub release with the same pinned SHA-256.
+
+## 0.3.0
+
+Direct overwrite has no rollback by design. Keep the incomplete marker until successful extraction. Update all excludes first downloads and incomplete copies. About is under Settings. Local checks and WPF previews passed on 2026-12-23. Measure the launch delay with real packages on a disposable system.
