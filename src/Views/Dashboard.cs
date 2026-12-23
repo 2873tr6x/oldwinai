@@ -85,8 +85,8 @@ namespace OldWinAI
             System.Windows.Automation.AutomationProperties.SetName(settings, settingsLabel);
             var all = ButtonOf(T("Check all|全部检查|全部檢查"), () => Refresh(true));
             updateAll = ButtonOf(T("Update all|全部更新|全部更新"), UpdateAll, true);
-            updateAll.IsEnabled = false;
-            if (config.FirstRun) all.Visibility = updateAll.Visibility = Visibility.Collapsed;
+            updateAll.Visibility = Visibility.Collapsed;
+            if (config.FirstRun) all.Visibility = Visibility.Collapsed;
             var title = Line(Row(new Image { Source = Icon, Width = 40, Height = 40 }, brand),
                 Row(all, updateAll, settings));
             title.Margin = Gap(22);
@@ -142,10 +142,11 @@ namespace OldWinAI
             foreach (var card in Cards.Where(c => !c.Busy)) card.Check(manual || config.AutoCheck);
         }
 
+        bool CanUpdateAll => Cards.Count >= 2 && Cards.All(c => c.CanUpdate);
+
         void UpdateAll()
         {
-            var targets = Cards.Where(c => c.CanUpdate).ToArray();
-            if (targets.Length > 0) Confirm(targets);
+            if (CanUpdateAll) Confirm(Cards.ToArray());
         }
 
         void Confirm(params Card[] cards)
@@ -311,8 +312,7 @@ namespace OldWinAI
             {
                 owner.settings.IsEnabled = !owner.Cards.Any(c => c.Busy);
                 owner.settings.Opacity = owner.settings.IsEnabled ? 1 : 0.45;
-                owner.updateAll.IsEnabled = owner.Cards.Any(c => c.CanUpdate)
-                    && !owner.Cards.Any(c => c.Busy && c.remote == null);
+                owner.updateAll.Visibility = owner.CanUpdateAll ? Visibility.Visible : Visibility.Collapsed;
                 check.IsEnabled = more.IsEnabled = !Busy;
                 launch.IsEnabled = !Busy && local != null && !local.Incomplete;
                 apply.Content = Busy ? T("Cancel|取消|取消") : local?.Incomplete == true ? T("Retry|重试|重試") : local == null ? T("Get|获取|取得") : T("Update|更新|更新");

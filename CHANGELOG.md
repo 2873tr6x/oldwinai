@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Show Update all only when at least two clients are enabled and every enabled client can update.
+
 ## 0.3.0
 
 - Update all eligible local clients in parallel after one confirmation. Each card keeps its launch choice.

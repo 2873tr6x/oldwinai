@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Threading;
 using OldWinAI;
 
@@ -43,13 +44,28 @@ internal sealed class DashboardChecks : IClientSource
                 var card = new Dashboard.Card(window, spec) { local = source.before, remote = source.latest };
                 window.Cards.Add(card);
                 card.Render();
+                if (window.Cards.Count == 1 && window.updateAll.Visibility != Visibility.Collapsed)
+                    throw new Exception("No batch action for a single client");
             }
             var bad = window.Cards[0];
             var slow = window.Cards[1];
-            if (!window.updateAll.IsEnabled || !bad.CanUpdate || !slow.CanUpdate) throw new Exception("Batch eligibility");
+            if (window.updateAll.Visibility != Visibility.Visible || !bad.CanUpdate || !slow.CanUpdate) throw new Exception("Batch eligibility");
+            foreach (var other in new Installed[] { null, source.after, new Installed(new Version(3, 0)) })
+            {
+                slow.local = other;
+                slow.Render();
+                if (window.updateAll.Visibility != Visibility.Collapsed) throw new Exception("Partial batch");
+            }
+            slow.local = source.before;
+            slow.remote = null;
+            slow.Render();
+            if (window.updateAll.Visibility != Visibility.Collapsed) throw new Exception("Unknown version");
+            slow.remote = source.latest;
+            slow.Render();
+            if (window.updateAll.Visibility != Visibility.Visible) throw new Exception("Both ready");
             bad.StartUpdate();
             slow.StartUpdate();
-            if (!bad.BlocksClose || !slow.BlocksClose || window.updateAll.IsEnabled) throw new Exception("Busy state");
+            if (!bad.BlocksClose || !slow.BlocksClose || window.updateAll.Visibility != Visibility.Collapsed) throw new Exception("Busy state");
             var frame = new DispatcherFrame();
             var deadline = DateTime.UtcNow.AddSeconds(5);
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };

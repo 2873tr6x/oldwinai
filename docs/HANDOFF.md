@@ -21,3 +21,7 @@ Version tiles use centered rows with downscaling for long versions. The zlib sou
 ## 0.3.0
 
 Direct overwrite has no rollback by design. Keep the incomplete marker until successful extraction. Update all excludes first downloads and incomplete copies. About is under Settings. Local checks and WPF previews passed on 2026-12-23. Measure the launch delay with real packages on a disposable system.
+
+## 0.3.1
+
+Update all requires two or more enabled clients and every card must be eligible. The preview checks cover both visibility states.

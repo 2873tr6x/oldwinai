@@ -45,3 +45,7 @@ WPF transfer and installation previews were checked at the new 664-unit default 
 ## 0.3.0 · 2026-12-23
 
 The net472 Release build and 41 offline checks passed. Fixtures covered digest failure before writes, parallel jobs, partial overwrite after a collision and same-version retry. Checks.exe --preview rendered all three languages and ran a WPF test with two simulated sources. The failed SHA-256 card became retryable and the window closed while the other launch was still pending. No live client was replaced or launched. Real startup latency and antivirus effects remain unmeasured.
+
+## 0.3.1
+
+On 2026-12-23 the 41 offline checks and WPF preview tests passed. The [batch control](../assets/batch.png) appeared for two eligible cards and collapsed for single, missing, current, newer-local, unknown and busy cases.

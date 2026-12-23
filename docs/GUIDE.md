@@ -24,7 +24,7 @@ Back up existing clients before the first update. Matching paths are replaced ev
 
 There is no automatic backup or rollback. If extraction fails, leave the .oldwinai-incomplete marker in place, fix the reported problem, then choose **Retry**. The client stays unavailable until extraction succeeds. If the marker is damaged, choose a fresh folder. Download cleanup can be interrupted on exit. Inspect any leftover sibling .oldwinai-* folders before removing them, especially backups from older releases. Never delete an active workspace.
 
-**Update all** lists local clients with newer versions. Review paths and launch options before confirming once. First downloads and retries stay separate. Cancel individual jobs before the overwrite begins. Closing the manager while Windows processes a launch request can interrupt that request. Use **Launch** if needed.
+**Update all** appears only when at least two clients are enabled and all are ready to update. Review paths and launch options before confirming once. First downloads and retries stay separate. Cancel individual jobs before the overwrite begins. Closing the manager while Windows processes a launch request can interrupt that request. Use **Launch** if needed.
 
 Do not update a client that hosts work you cannot interrupt. Save conversations and files first. A successful file replacement and successful client startup are separate results.
 

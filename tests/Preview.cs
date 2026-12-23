@@ -79,7 +79,7 @@ internal static class Preview
                 card.status.Text = (i == 1 ? new[] { "Update available", "有新版本", "有新版本" } : new[] { "Available", "可获取", "可取得" })[language - 1];
             }
             if (!window.Cards[0].CanUpdate || window.Cards[1].CanUpdate) throw new Exception("Update all selection");
-            var frame = Capture(window, "dashboard-" + language);
+            Capture(window, "dashboard-" + language);
             if (language == 2)
                 {
                     window.Width = 630;
@@ -106,7 +106,10 @@ internal static class Preview
             window.Width = 630;
             Capture(window, "compact");
             window.Width = 664;
-            gif.Frames.Add(frame);
+            window.Cards[1].local = new Installed(new Version("19.38000.1.0"));
+            window.Cards[1].status.Text = "Update available";
+            window.Cards[1].Render();
+            gif.Frames.Add(Capture(window, "batch"));
             foreach (int n in new[] { 10, 25, 41, 56, 69, 70, 90 })
             {
                 var first = window.Cards[0];
