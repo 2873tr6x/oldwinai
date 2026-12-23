@@ -29,8 +29,7 @@ jobs:
         shell: pwsh
         run: |
           $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path artifacts/oldwinai.exe).Path).Version.ToString(3)
-          $hash = (Get-FileHash artifacts/release/oldwinai-win-x64.zip).Hash.ToLowerInvariant()
-          ./tools/release-notes.ps1 -Version $version -Hash $hash -OutputDirectory artifacts/release
+          ./tools/release-notes.ps1 -Version $version -OutputDirectory artifacts/release
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: oldwinai-x64
@@ -51,4 +50,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          gh release create "$GITHUB_REF_NAME" oldwinai-win-x64.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file release-notes.md

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 · Download checksums alongside each release
+
+- Download **SHA256SUMS.txt** alongside the Windows ZIP to verify your copy. Every previous release now has a checksum file for its original download.
+- This release changes packaging and documentation only. If you already use v0.4.0, updating is optional.
+
 ## 0.4.0 · Update oldwinai from About and connect through SOCKS
 
 ### Updating from an earlier version

@@ -19,7 +19,7 @@
 
 ## Start here
 
-1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip). Compare the SHA-256 from Get-FileHash with the release notes. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
+1. Download [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip). Compare the output of `(Get-FileHash .\oldwinai-win-x64.zip -Algorithm SHA256).Hash` with the first column of [SHA256SUMS.txt](https://github.com/2873tr6x/oldwinai/releases/latest/download/SHA256SUMS.txt) from the same release. Extract the entire ZIP outside client folders. Run **oldwinai.exe** at the root. Keep the tools folder alongside it. The manager is unsigned.
 2. Run as a regular user with .NET Framework 4.7.2 or later. Select one or both apps. **Continue** saves the selection. The **Settings** gear lets you pick another writable folder or adopt an existing extracted package.
 3. Choose **Launch when ready** or **Do not launch**, then click **Get** or **Update**. **Update all** appears only when at least two clients are enabled and every one can update. Confirm once to start them together. Each client keeps its launch preference. Save work before confirming. Running clients will close and matching files will be overwritten without a backup.
 

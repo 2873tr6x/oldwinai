@@ -29,3 +29,7 @@ Update all requires two or more enabled clients and every card must be eligible.
 ## 0.4.0
 
 About checks stable GitHub releases on demand and can restart into a newer manager without a separate updater. Keep the ZIP name, numeric tag, digest and restart protocol compatible. Proxy mode 3 selects SOCKS5 and mode 4 selects SOCKS4a. See TESTING.md for the 2026-12-23 isolated restart and download results.
+
+## 0.4.1
+
+Publish SHA256SUMS.txt alongside the ZIP. Keep raw checksum values out of release bodies. The original v0.1.0 checksum was verified and six missing checksum files were added to v0.2.0 through v0.4.0 without replacing binaries. The built-in updater still uses the GitHub asset digest.

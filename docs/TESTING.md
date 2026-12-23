@@ -55,3 +55,7 @@ On 2026-12-23 the 41 offline checks and WPF preview tests passed. The [batch con
 46 offline checks passed including release URL and digest rejection, assembly verification and loopback SOCKS5 and SOCKS4a requests. Checks.exe --restart-test replaced a running fixture and a tool file, started its successor and verified cleanup. Checks.exe --preview passed and rendered About.
 
 Checks.exe --manager-live used the release tools directory beside Checks.exe. It downloaded GitHub v0.3.1 via aria2, checked the digest and extracted the expected assembly in isolation. Repeated with OLDWINAI_TEST_SOCKS5 set to a temporary local SOCKS5 server. Observed the API, GitHub and release-assets hosts. SOCKS4a was tested locally only. The actual WPF upgrade across two published manager versions and real AI client updates remain untested.
+
+## 0.4.1
+
+The Windows build passed 46 offline checks and the restart fixture. The generated checksum matched the local ZIP. The release notes linked both files and contained no raw SHA-256 value. Historical verification covered the v0.1.0 EXE and the six original ZIPs through v0.4.0. Each downloaded SHA256SUMS.txt matched the corresponding binary.

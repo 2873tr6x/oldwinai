@@ -50,5 +50,5 @@ if ($executables.Count -ne 1 -or $executables[0].Name -ne 'oldwinai.exe') { thro
 $zip = Join-Path $release 'oldwinai-win-x64.zip'
 Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
 $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
-"$hash  oldwinai-win-x64.zip" | Set-Content "$release/SHA256SUMS.txt" -Encoding ascii -NoNewline
+"$hash  oldwinai-win-x64.zip`n" | Set-Content "$release/SHA256SUMS.txt" -Encoding ascii -NoNewline
 Write-Output $hash
