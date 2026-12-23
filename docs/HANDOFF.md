@@ -37,3 +37,7 @@ Publish SHA256SUMS.txt alongside the ZIP. Keep raw checksum values out of releas
 ## 0.4.2
 
 Keep English and Simplified Chinese together in each CHANGELOG.md entry. Follow docs/RELEASING.md for the heading levels used by the release notes generator. All eight earlier release bodies were updated and verified.
+
+## 0.4.3
+
+The portable ZIP keeps aria2c.exe and notices. The seven verified source archives live on the separate aria2-sources branch. Keep the commit links in sync when upgrading aria2. In-place upgrades preserve old source folders.

@@ -10,3 +10,7 @@
 Start each changelog section with the exact heading format `## 0.4.2 · English summary / 中文摘要`. Use `### English` and `### 简体中文` in that order. Both sections must include release details. Use `####` for subheadings. Put upgrade requirements and changes that can affect files first. Explain where to find new controls, then list relevant fixes and remaining limits. The Windows job takes only the matching section, links both assets, and fails if the entry is missing, duplicated, missing either language or contains a raw SHA-256 value.
 
 Use the exact Git tag as the GitHub release title, for example `v0.4.0`. Put feature descriptions and upgrade instructions in the body.
+
+## Updating aria2
+
+Before changing the Windows build, add the matching upstream archives and all libraries listed in README.mingw to the separate aria2-sources branch. Verify the upstream hashes, then pin the new source commit in THIRD_PARTY.md, all READMEs and the release notes. Keep the portable ZIP limited to runtime files and notices. Retain previous source commits.

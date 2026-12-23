@@ -19,7 +19,7 @@
 
 ## 快速開始
 
-1. 下載 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip)，用 PowerShell 的 Get-FileHash 核對同一版本 [SHA256SUMS.txt](https://github.com/2873tr6x/oldwinai/releases/latest/download/SHA256SUMS.txt) 中的 SHA-256，完整解壓縮後執行根目錄的 **oldwinai.exe**，保留 tools 子資料夾。內附 aria2，無需另行安裝。每個用戶端下載執行緒數可在設定中選擇 1–16，預設 4。介面顯示進度、大小、速度、實際連線數、已用與剩餘時間。程式未簽署。
+1. 下載 [oldwinai-win-x64.zip](https://github.com/2873tr6x/oldwinai/releases/latest/download/oldwinai-win-x64.zip)，用 PowerShell 的 Get-FileHash 核對同一版本 [SHA256SUMS.txt](https://github.com/2873tr6x/oldwinai/releases/latest/download/SHA256SUMS.txt) 中的 SHA-256，完整解壓縮後執行根目錄的 **oldwinai.exe**，保留 tools 子資料夾。內附 aria2，無需另行安裝。[aria2 與相依函式庫原始碼](https://github.com/2873tr6x/oldwinai/tree/380f277afcce5a892eabb3924acb5b79b8bef9be)可另行下載。每個用戶端下載執行緒數可在設定中選擇 1–16，預設 4。介面顯示進度、大小、速度、實際連線數、已用與剩餘時間。程式未簽署。
 2. 首次開啟時勾選需要的用戶端並繼續。可在設定中更改資料夾、語言、啟動時檢查與清理選項。預設使用系統代理，也支援免驗證的 HTTP、SOCKS5、SOCKS4a 代理或直接連線。
 3. 選擇完成後是否啟動，按「取得」或「更新」。啟用至少兩個用戶端且全部可更新時，才會顯示「全部更新」。一次確認即可同時更新，保留各自的啟動選項。更新會結束對應資料夾內的用戶端程序，請先儲存工作。
 4. 開啟「設定 → 關於」會檢查 GitHub 正式版。發現新版後，可選擇「更新並重新啟動」。請先儲存設定，確保程式資料夾可寫入。早於 0.4.0 的版本需先手動下載並解壓縮一次。

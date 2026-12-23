@@ -1,5 +1,17 @@
 # Changelog · 更新日志
 
+## 0.4.3 · Smaller portable download / 精简便携包
+
+### English
+
+- The Windows ZIP still includes aria2. [aria2 and its library sources](https://github.com/2873tr6x/oldwinai/tree/380f277afcce5a892eabb3924acb5b79b8bef9be) are now a separate download. No extra setup is needed.
+- Updating in place leaves the previous `tools/aria2/source` folder on disk. You can delete that folder to reclaim space. Keep `tools/aria2/aria2c.exe`.
+
+### 简体中文
+
+- Windows 便携包保留了内置下载器，[aria2 和依赖库源码](https://github.com/2873tr6x/oldwinai/tree/380f277afcce5a892eabb3924acb5b79b8bef9be)改为按需下载，无需额外配置。
+- 覆盖升级后，旧版的 `tools/aria2/source` 目录会保留。可以删除该目录释放空间，请保留 `tools/aria2/aria2c.exe`。
+
 ## 0.4.2 · Bilingual release notes / 双语更新日志
 
 ### English

@@ -63,3 +63,7 @@ The Windows build passed 46 offline checks and the restart fixture. The generate
 ## 0.4.2
 
 All nine changelog sections generated bilingual notes. Removing either language heading failed validation. All eight earlier GitHub releases retained their English text, titles, preview flags, asset IDs and digests after the bilingual update. The Windows build passed 46 offline checks and the restart fixture.
+
+## 0.4.3
+
+All 46 offline checks and the isolated restart fixture passed. The local ZIP contained nine files, including the launcher, aria2c.exe and notices, with no source archives. Its size was 2,606,391 bytes. All seven separately hosted archives matched the pinned v0.4.2 hashes before upload.

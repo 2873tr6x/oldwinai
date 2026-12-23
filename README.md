@@ -82,7 +82,7 @@ Expand-Archive ./artifacts/release/oldwinai-win-x64.zip ./artifacts/app -Force
 ./artifacts/app/oldwinai.exe
 ```
 
-The SDK builds a WPF app targeting **net472**. Releases carry the app, aria2, notices and corresponding sources in one ZIP. Git tracks source, icons and documentation. Each client lives in its [own module](src/Clients) and can reuse a delivery provider.
+The SDK builds a WPF app targeting **net472**. The portable ZIP includes aria2 and its notices. [aria2 and dependency sources](https://github.com/2873tr6x/oldwinai/tree/380f277afcce5a892eabb3924acb5b79b8bef9be) are available separately. Git tracks source, icons and documentation. Each client lives in its [own module](src/Clients) and can reuse a delivery provider.
 
 [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Releasing](docs/RELEASING.md)
 
